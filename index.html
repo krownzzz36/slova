@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Слова — тебе на А</title>
+<meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#84291e">
-<link rel="icon" href="assets/slova-mark.svg?v=37" type="image/svg+xml">
-<link rel="apple-touch-icon" href="assets/slova-180.png?v=37">
-<link rel="manifest" href="app.webmanifest?v=37">
+<link rel="icon" href="assets/slova-mark.svg?v=38" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/slova-180.png?v=38">
+<link rel="manifest" href="app.webmanifest?v=38">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   :root{
@@ -312,8 +313,9 @@
   .gitem .gb .pdot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:5px;vertical-align:middle}
   .gitem .gtag{display:inline-block; font-size:11px; color:var(--muted); border:1px solid var(--line); border-radius:8px; padding:1px 7px; margin:0 4px 4px 0}
 </style>
-<link rel="stylesheet" href="src/friend-duel.css?v=37">
-<link rel="stylesheet" href="assets/mobile.css?v=37">
+<link rel="stylesheet" href="src/friend-duel.css?v=38">
+<link rel="stylesheet" href="assets/mobile.css?v=38">
+<link rel="stylesheet" href="assets/online.css?v=38">
 <!-- ═══════════ СКИН «ЖИВАЯ ЛИТЕРА» v3 — редакторская сдержанность ═══════════ -->
 <style>
   /* самохостинг: Playfair Display (display) + PT Serif (текст), кириллица+латиница */
@@ -546,7 +548,7 @@
 <section id="setup" class="screen on">
   <div class="wrap">
     <div class="scroll">
-      <div class="logo"><img class="mark" width="52" height="52" src="assets/slova-mark.svg?v=37" alt="">
+      <div class="logo"><img class="mark" width="52" height="52" src="assets/slova-mark.svg?v=38" alt="">
         <h1>Слова <span>— тебе на А</span></h1>
         <p>Арбуз → Зима → Анчоус</p>
       </div>
@@ -571,7 +573,7 @@
         </div>
       </div>
 
-      <button class="rowbtn duel-entry" id="friendDuelBtn"><span class="duo-em" aria-hidden="true">А↗</span><span class="duo-copy"><small>На двух телефонах</small><b>Поединок с другом</b><span>По пять ходов. Пригласите ссылкой.</span></span><span class="arr">›</span></button>
+      <button class="rowbtn duel-entry" id="onlineRoomBtn"><span class="duo-em" aria-hidden="true">А↗</span><span class="duo-copy"><small>На двух телефонах</small><b>Онлайн вдвоём</b><span>Одно приглашение, ходы обновляются сами.</span></span><span class="arr">›</span></button>
       <div class="sect">Кто играет <span style="text-transform:none;letter-spacing:0;font-weight:600">· на одном устройстве</span></div>
       <div id="plist"></div>
       <button class="addp" id="addP">+ добавить игрока</button>
@@ -583,6 +585,7 @@
       <button class="rowbtn" id="themeBtn" style="margin-top:8px"><b>🎭 Тематический раунд</b><span class="arr">›</span></button>
       <button class="rowbtn" id="dailyBtn" style="margin-top:8px"><b>🗓️ Дневной пазл — минута</b><span class="arr">›</span></button>
       <div class="daily" id="dailyPlate"></div>
+      <button class="rowbtn" id="friendDuelBtn"><b>Заочная игра по ссылкам</b><span class="arr">›</span></button>
 
 
       <div class="sect">Звук игры</div>
@@ -925,22 +928,25 @@
 
 <!-- data/dict-data.js грузится асинхронно из ui.js (после первого экрана).
      ?v= при обновлении поднимать вместе с V в ui.js и CACHE в sw.js (кеш Телеграма). -->
-<script src="src/wiki.js?v=37" defer></script>
-<script src="src/rules.js?v=37" defer></script>
-<script src="src/morph.js?v=37" defer></script>
-<script src="src/dict.js?v=37" defer></script>
-<script src="src/stats.js?v=37" defer></script>
-<script src="src/storage.js?v=37" defer></script>
-<script src="src/sharecard.js?v=37" defer></script>
-<script src="src/score.js?v=37" defer></script>
-<script src="src/bot.js?v=37" defer></script>
-<script src="data/themes.js?v=37" defer></script>
-<script src="data/attrs.js?v=37" defer></script>
-<script src="src/mobile.js?v=37" defer></script>
-<script src="src/sound.js?v=37" defer></script>
-<script src="src/ui.js?v=37" defer></script>
-<script src="src/friend-duel.js?v=37" defer></script>
-<script src="src/friend-view.js?v=37" defer></script>
+<script src="src/wiki.js?v=38" defer></script>
+<script src="src/rules.js?v=38" defer></script>
+<script src="src/morph.js?v=38" defer></script>
+<script src="src/dict.js?v=38" defer></script>
+<script src="src/stats.js?v=38" defer></script>
+<script src="src/storage.js?v=38" defer></script>
+<script src="src/sharecard.js?v=38" defer></script>
+<script src="src/score.js?v=38" defer></script>
+<script src="src/bot.js?v=38" defer></script>
+<script src="data/themes.js?v=38" defer></script>
+<script src="data/attrs.js?v=38" defer></script>
+<script src="src/mobile.js?v=38" defer></script>
+<script src="src/sound.js?v=38" defer></script>
+<script src="src/ui.js?v=38" defer></script>
+<script src="src/friend-duel.js?v=38" defer></script>
+<script src="src/friend-view.js?v=38" defer></script>
+<script src="src/online-config.js?v=38" defer></script>
+<script src="src/online-client.js?v=38" defer></script>
+<script src="src/online-view.js?v=38" defer></script>
 
 <!-- «Живая литера»: split-flap флип буквы + haptic. Визуальный слой, логику не трогает. -->
 <script>

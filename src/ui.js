@@ -2,7 +2,7 @@
  * Правила и морфология — в rules.js/morph.js (чистые). Здесь только DOM и состояние. */
 (function () {
   'use strict';
-  var V = '37';                         // версия для ?v= (обход кеша Телеграма)
+  var V = '38';                         // версия для ?v= (обход кеша Телеграма)
   var HINT_PENALTY_MS = 5000;          // штраф за подсказку (ТЗ 4.5)
   var SWAPS_PER_GAME = 3;              // «сменить букву» на игрока за партию
   var TASK_BONUS = 3;                  // (устар.) прежний фикс-бонус
@@ -1574,6 +1574,7 @@
     if (tg) { try { tg.ready(); tg.expand(); applyTheme(); tg.onEvent && tg.onEvent('themeChanged', applyTheme); } catch (e) {} }
     bind();
     try {if(tg&&tg.initData&&tg.BackButton&&tg.isVersionAtLeast('6.1'))tg.BackButton.onClick(function(){
+      if(window.SlovaOnlineView&&SlovaOnlineView.close())return;
       if(window.FriendDuelUI&&FriendDuelUI.close())return;
       if($('wordCard').classList.contains('on'))return closeWordCard();
       if($('onboard').classList.contains('on'))return closeOnboard();
@@ -1585,7 +1586,7 @@
       dataReady=true; if(dictDone)enableStart(); renderSetup(); checkResume();
       var ch = readChallengeParam();          // вызов по ссылке (Задача 7)
       if (ch) showChallengeBanner(ch);
-      Storage.get('onboarded', function (v) { if ($('setup').classList.contains('on') && !v && !ch && !(window.FriendDuel && FriendDuel.codeFrom(window)) && !(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.start_param)) showOnboard(); });  // первый запуск (Задача 1)
+      Storage.get('onboarded', function (v) { if ($('setup').classList.contains('on') && !v && !ch && !(window.SlovaOnlineView&&SlovaOnlineView.shouldResume()) && !(window.FriendDuel && FriendDuel.codeFrom(window)) && !(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.start_param)) showOnboard(); });  // первый запуск (Задача 1)
     });
     loadDict();
     // офлайн + мгновенное повторное открытие

@@ -1,15 +1,15 @@
 /* Service Worker — офлайн и мгновенное повторное открытие (ТЗ 4.1.3, §9).
  * При обновлении версии игры поднять CACHE — старый кеш удалится сам. */
-var CACHE = 'slova-v37';
+var CACHE = 'slova-v38';
 var CORE = [
-  './', './index.html','./assets/mobile.css?v=37','./src/mobile.js?v=37','./src/sound.js?v=37',
-  './src/friend-duel.css?v=37','./src/friend-duel.js?v=37','./src/friend-view.js?v=37',
-  './assets/slova-mark.svg?v=37','./assets/slova-180.png?v=37','./app.webmanifest?v=37',
-  './src/rules.js?v=37', './src/morph.js?v=37', './src/dict.js?v=37',
-  './src/stats.js?v=37', './src/storage.js?v=37', './src/sharecard.js?v=37',
-  './src/score.js?v=37', './src/bot.js?v=37', './src/wiki.js?v=37', './src/ui.js?v=37',
+  './', './index.html','./assets/online.css?v=38','./src/online-config.js?v=38','./src/online-client.js?v=38','./src/online-view.js?v=38','./assets/mobile.css?v=38','./src/mobile.js?v=38','./src/sound.js?v=38',
+  './src/friend-duel.css?v=38','./src/friend-duel.js?v=38','./src/friend-view.js?v=38',
+  './assets/slova-mark.svg?v=38','./assets/slova-180.png?v=38','./app.webmanifest?v=38',
+  './src/rules.js?v=38', './src/morph.js?v=38', './src/dict.js?v=38',
+  './src/stats.js?v=38', './src/storage.js?v=38', './src/sharecard.js?v=38',
+  './src/score.js?v=38', './src/bot.js?v=38', './src/wiki.js?v=38', './src/ui.js?v=38',
 './fonts/ptserif-400-cyrillic.woff2', './fonts/playfairdisplay-800-latin.woff2', './fonts/playfairdisplay-700-cyrillic.woff2', './fonts/playfairdisplay-800-cyrillic.woff2', './fonts/playfairdisplay-700-latin.woff2', './fonts/ptserif-400-latin.woff2', './fonts/ptserif-700-cyrillic.woff2', './fonts/ptserif-700-latin.woff2',
-  './data/dict-data.js?v=37', './data/themes.js?v=37', './data/attrs.js?v=37'
+  './data/dict-data.js?v=38', './data/themes.js?v=38', './data/attrs.js?v=38'
 ];
 
 self.addEventListener('install', function (e) {

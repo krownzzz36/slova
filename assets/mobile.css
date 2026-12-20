@@ -60,6 +60,6 @@ body {height:var(--play-height,100dvh);min-height:0;overflow:hidden;
 :root[data-telegram-scheme=light]{color-scheme:light;--bg:#efe1c4;--card:#f8eeda;--text:#22190f;--muted:#715e48;--line:#d3bc94;--accent:#a72d22;--ok:#536229;--warn:#88640b;--glow:#78461422}
 :root[data-telegram-scheme=dark]{color-scheme:dark;--bg:#151009;--card:#221913;--text:#f1e6d2;--muted:#b6a48b;--line:#443425;--accent:#ed7563;--ok:#a3b063;--warn:#e0ae44;--glow:#de6e462b}
 #friendDuelSheet {max-height:calc(var(--play-height,100dvh) - max(env(safe-area-inset-top,0px),var(--native-top,0px)) - var(--content-top,0px) - max(env(safe-area-inset-bottom,0px),var(--native-bottom,0px)) - var(--content-bottom,0px) - 12px)}
-#friendDuelBtn.duel-entry{margin:12px 0 0;gap:12px;padding:13px;border:1px solid var(--accent)}
+.rowbtn.duel-entry{margin:12px 0 0;gap:12px;padding:13px;border:1px solid var(--accent)}
 .duo-em{border-radius:11px;width:42px;height:42px;display:grid;place-items:center;flex:none;background:var(--accent);color:#fff4db;font:700 21px var(--display)}
 .duo-copy{display:grid;gap:2px;flex:1;min-width:0}.duo-copy small{color:var(--muted);font:600 10px sans-serif;letter-spacing:.08em;text-transform:uppercase}.duo-copy b{font:700 19px var(--display)}.duo-copy>span{font-size:12px;color:var(--muted)}

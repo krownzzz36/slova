@@ -9,7 +9,7 @@
   var bass=[50,46,48,45,50,46,48,45];
   function create(){if(!ctx){var C=w.AudioContext||w.webkitAudioContext;if(C){try{ctx=new C();}catch(e){}}}return ctx;}
   function unlock(ev){if(!ev.isTrusted||!alive||d.hidden)return;unlocked=true;
-    if(!playing&&!(ev.target&&ev.target.closest&&ev.target.closest('#startBtn,#kidsBtn,#botBtn,#dailyBtn,#resumeYes,#resumeBtn,#challengeYes,[data-theme],#sonic-music,#sonic-effects,#friendDuelSheet')))return;var c=create();if(!c)return;
+    if(!playing&&!(ev.target&&ev.target.closest&&ev.target.closest('#startBtn,#kidsBtn,#botBtn,#dailyBtn,#resumeYes,#resumeBtn,#challengeYes,[data-theme],#sonic-music,#sonic-effects,#friendDuelSheet,#onlineRoomSheet,#onlineRoomBtn')))return;var c=create();if(!c)return;
     if(c.state==='suspended')c.resume().then(refresh,function(){});else refresh();}
   function tone(n,t,dur,vol,type,music){
     if(!ctx||ctx.state!=='running'||!n)return;var o=ctx.createOscillator(),amp=ctx.createGain();

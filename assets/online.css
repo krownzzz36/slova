@@ -1,0 +1,27 @@
+/* Playroom uses the actual unobscured Telegram viewport, not a 100vh sheet. */
+#onlineRoomSheet{max-width:520px;width:calc(100% - max(0px,var(--native-left,0px)) - max(0px,var(--native-right,0px)));box-sizing:border-box;position:fixed;inset:auto 0 auto;margin:0 auto;top:calc(max(env(safe-area-inset-top,0px),var(--native-top,0px)) + var(--content-top,0px));max-height:calc(var(--play-height,100dvh) - max(env(safe-area-inset-bottom,0px),var(--native-bottom,0px)) - var(--content-bottom,0px) - max(env(safe-area-inset-top,0px),var(--native-top,0px)) - var(--content-top,0px));border:1px solid var(--line);border-radius:0 0 24px 24px;background:var(--bg);color:var(--text);padding:0;overflow:auto;overscroll-behavior:contain}
+#onlineRoomSheet:not([open]){display:none}
+#onlineRoomSheet::backdrop{background:rgba(13,10,7,.65)}
+.ol-inner{padding:16px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.ol-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.ol-head h2,.ol-body h3,.ol-body p,.ol-head p,.ol-status{margin:0;overflow-wrap:anywhere}
+.ol-head h2{font-size:clamp(23px,6vw,35px);line-height:1.04}
+.ol-kicker{font:800 10px sans-serif;letter-spacing:.13em;color:var(--accent)}
+.ol-x{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:99px;width:44px;height:44px;flex:none;font:600 26px/1 sans-serif;cursor:pointer}
+.ol-body,.ol-controls,.ol-body form,.ol-archive{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;min-width:0}
+.ol-body .btn{min-width:0;overflow-wrap:anywhere}
+.ol-muted,.ol-status{color:var(--muted);font:500 13px/1.42 system-ui,sans-serif}
+.ol-status:not(:empty){border-radius:9px;padding:7px 10px;border:1px solid var(--line);background:var(--card);color:var(--text)}
+.ol-status:empty,.ol-controls:empty{display:none}
+.ol-turn{padding:13px;border:1px solid var(--line);border-radius:13px;background:var(--card)}
+.ol-turn h3{margin:0 0 5px}
+.ol-board{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;text-align:center;padding:11px 8px;border-block:1px solid var(--line);color:var(--muted)}
+.ol-board strong{color:var(--accent);font:800 36px/1 var(--display);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ol-chain{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.ol-chain li{min-width:0;padding:5px 8px;border:1px solid var(--line);border-radius:8px;overflow-wrap:anywhere}
+.ol-chain li small{display:block;color:var(--muted);font:500 10px sans-serif}
+.ol-chainhead{font-size:15px}
+.ol-body input{font:600 17px/1.3 system-ui,sans-serif;min-height:44px;min-width:0;max-width:100%;padding:8px 11px;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:10px}
+.ol-body .ol-form{grid-template-columns:minmax(0,1fr) auto}
+.ol-body .ol-form .btn:not(.soft){font:700 14px system-ui,sans-serif;min-height:44px;padding:8px 12px}
+.shortplay .ol-inner{padding:9px 10px;gap:5px}.shortplay .ol-body{gap:5px}.shortplay .ol-head h2{font-size:20px}.shortplay .ol-board{padding:5px}.shortplay .ol-board strong{font-size:28px}.shortplay .ol-turn{padding:6px 8px}.shortplay .ol-kicker{display:none}.shortplay .ol-body>.btn{min-height:44px;padding:6px}
