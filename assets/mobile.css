@@ -1,0 +1,65 @@
+html {height:100%; overflow:hidden}
+body {height:var(--play-height,100dvh);min-height:0;overflow:hidden;
+ padding-top:calc(max(env(safe-area-inset-top,0px),var(--native-top,0px)) + var(--content-top,0px));
+ padding-right:calc(max(env(safe-area-inset-right,0px),var(--native-right,0px)) + var(--content-right,0px));
+ padding-bottom:calc(max(env(safe-area-inset-bottom,0px),var(--native-bottom,0px)) + var(--content-bottom,0px));
+ padding-left:calc(max(env(safe-area-inset-left,0px),var(--native-left,0px)) + var(--content-left,0px))}
+.wrap,.screen,.sc,.scores,.r>button,.stage,.refcount {min-width:0}
+.btn,.rowbtn,.chip,.sq,button {touch-action:manipulation}
+#game .wrap{position:relative}
+#moreActions {display:none}
+#roundActions .r>* {min-width:0;overflow-wrap:anywhere;line-height:1.15}
+#roundActions {padding-bottom:6px}
+#game .form {flex-shrink:0}
+#word {font-size: max(16px,1.1rem);padding-right:40px}
+#setup .logo .mark {display:block;width:52px;height:52px;margin:0 auto 9px;border-radius:12px}
+#setup .logo {padding:12px 0 5px}
+#setup .mode-caption,.audio-help {font-size:13px;color:var(--muted);margin:7px 2px 12px;line-height:1.4}
+.sonic {display:flex;gap:8px;align-items:stretch}
+.sonic button {border:1px solid var(--line);border-radius:11px;background:var(--card);color:var(--text);padding:10px 12px;min-height:44px;text-align:left;flex:1;font-family:inherit}
+.sonic button strong,.sonic button small{display:block}.sonic button small{color:var(--muted);font-size:12px}.sonic button[aria-pressed=true]{border-color:var(--accent)}
+.stash {font-size:12px;color:var(--muted);text-align:center;min-height:1.3em;padding:3px}
+#over .wrap {overflow:auto}
+#over .wrap>.scroll {min-height:78px}
+#over .wrap>div:last-child{flex:0 0 auto}
+.pause-ov,.ob-ov,.wc-ov {inset:0 auto auto 0;width:100%;height:var(--play-height,100dvh);overflow:auto;padding:max(8px,env(safe-area-inset-top)) 12px max(8px,env(safe-area-inset-bottom))}
+.ob-card,.pause-card,.wc-card {max-height:100%;overflow:auto}
+#setup .resume {scroll-margin-top:8px}
+#hist .hitem,#historyList .gitem {overflow-wrap:anywhere}
+.shortplay .wrap {padding-inline:10px}
+.shortplay #game .top {padding:1px 0 2px}
+.shortplay #game .sc {padding:3px 7px;min-height:0}
+.shortplay #game .sc .t,.shortplay #game .lead {display:none}
+.shortplay #game .stage {display:grid;grid-template-columns: minmax(0,1.25fr) auto;align-items:center;text-align:left;gap:0 5px;padding:3px 0 5px;margin:1px 0 4px;flex-shrink:0}
+.shortplay #game .turn {justify-content:start;grid-column:1;font-size:10px;overflow:hidden}
+.shortplay #game .turn .avatar {width:20px;height:20px;font-size:11px}
+.shortplay #game .series {position:static;grid-column:2;grid-row:1;text-align:right;font-size:10px}
+.shortplay #game .letter {grid-column:1;grid-row:2;font-size:30px;text-shadow:none;margin:0;padding:0;line-height:1}
+.shortplay #game .letter.small {font-size:22px}
+.shortplay #game .clock {grid-column:2;grid-row:2;text-align:right;font-size:19px}
+.shortplay #game .prev {font-size:10px;grid-column:1/-1}
+.shortplay #game .prev:empty {display:none}
+.shortplay #game .mask {font-size:16px;margin:0}
+.shortplay #game .form {margin:3px 0}
+.shortplay #game .form input,.shortplay #game .form button {min-height:44px;height:44px;padding-block:4px}
+.shortplay #game .msgwrap {margin:0;min-height:20px;max-height:72px;overflow-y:auto;flex-shrink:0}
+.shortplay #game #task {margin:0;font-size:11px}
+.shortplay #hist {min-height:22px;margin:2px 0}
+.shortplay #roundActions {flex:none;margin:0;padding:2px 0;position:relative;z-index:3}
+.shortplay #roundActions .r {display:none}
+.shortplay #moreActions {display:block;width:100%;border:1px solid var(--line);border-radius:10px;min-height:44px;background:var(--card);color:var(--text);font:600 14px inherit;cursor:pointer}
+.shortplay.actions-open #roundActions {position:absolute;bottom:0;left:8px;right:8px;background:var(--card);box-shadow:0 -4px 24px #0002;border:1px solid var(--line);border-radius:12px;padding:6px;max-height:90%;overflow:auto}
+.shortplay.actions-open #roundActions .r {display:flex}
+.shortplay #roundActions .btn {padding:5px 7px;min-height:44px;font-size:13px}
+.tinyplay #game .top,.tinyplay #game .prev {display:none}
+.tinyplay #game .msgwrap {max-height:56px}
+.tinyplay #over .wrap>div:last-child {display:grid!important;grid-template-columns:1fr 1fr;gap:3px!important}
+.tinyplay #over .wrap>div:last-child button {font-size:13px;min-height:42px;padding:4px}
+@media (max-width:359px){.wrap{padding-inline:9px}.bottom .btn{font-size:13px;padding:5px}.sc .n{max-width:110px;text-overflow:ellipsis;overflow:hidden;white-space:nowrap} .resume .rb .btn{flex:1!important;min-width:0;font-size:14px;padding-inline:5px}.logo h1{font-size:32px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+:root[data-telegram-scheme=light]{color-scheme:light;--bg:#efe1c4;--card:#f8eeda;--text:#22190f;--muted:#715e48;--line:#d3bc94;--accent:#a72d22;--ok:#536229;--warn:#88640b;--glow:#78461422}
+:root[data-telegram-scheme=dark]{color-scheme:dark;--bg:#151009;--card:#221913;--text:#f1e6d2;--muted:#b6a48b;--line:#443425;--accent:#ed7563;--ok:#a3b063;--warn:#e0ae44;--glow:#de6e462b}
+#friendDuelSheet {max-height:calc(var(--play-height,100dvh) - max(env(safe-area-inset-top,0px),var(--native-top,0px)) - var(--content-top,0px) - max(env(safe-area-inset-bottom,0px),var(--native-bottom,0px)) - var(--content-bottom,0px) - 12px)}
+#friendDuelBtn.duel-entry{margin:12px 0 0;gap:12px;padding:13px;border:1px solid var(--accent)}
+.duo-em{border-radius:11px;width:42px;height:42px;display:grid;place-items:center;flex:none;background:var(--accent);color:#fff4db;font:700 21px var(--display)}
+.duo-copy{display:grid;gap:2px;flex:1;min-width:0}.duo-copy small{color:var(--muted);font:600 10px sans-serif;letter-spacing:.08em;text-transform:uppercase}.duo-copy b{font:700 19px var(--display)}.duo-copy>span{font-size:12px;color:var(--muted)}

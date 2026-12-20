@@ -1,24 +1,27 @@
 /* Service Worker — офлайн и мгновенное повторное открытие (ТЗ 4.1.3, §9).
  * При обновлении версии игры поднять CACHE — старый кеш удалится сам. */
-var CACHE = 'slova-v36';
+var CACHE = 'slova-v37';
 var CORE = [
-  './', './index.html',
-  './src/rules.js?v=36', './src/morph.js?v=36', './src/dict.js?v=36',
-  './src/stats.js?v=36', './src/storage.js?v=36', './src/sharecard.js?v=36',
-  './src/score.js?v=36', './src/bot.js?v=36', './src/wiki.js?v=36', './src/ui.js?v=36',
-  './data/dict-data.js?v=36', './data/themes.js?v=36', './data/attrs.js?v=36'
+  './', './index.html','./assets/mobile.css?v=37','./src/mobile.js?v=37','./src/sound.js?v=37',
+  './src/friend-duel.css?v=37','./src/friend-duel.js?v=37','./src/friend-view.js?v=37',
+  './assets/slova-mark.svg?v=37','./assets/slova-180.png?v=37','./app.webmanifest?v=37',
+  './src/rules.js?v=37', './src/morph.js?v=37', './src/dict.js?v=37',
+  './src/stats.js?v=37', './src/storage.js?v=37', './src/sharecard.js?v=37',
+  './src/score.js?v=37', './src/bot.js?v=37', './src/wiki.js?v=37', './src/ui.js?v=37',
+'./fonts/ptserif-400-cyrillic.woff2', './fonts/playfairdisplay-800-latin.woff2', './fonts/playfairdisplay-700-cyrillic.woff2', './fonts/playfairdisplay-800-cyrillic.woff2', './fonts/playfairdisplay-700-latin.woff2', './fonts/ptserif-400-latin.woff2', './fonts/ptserif-700-cyrillic.woff2', './fonts/ptserif-700-latin.woff2',
+  './data/dict-data.js?v=37', './data/themes.js?v=37', './data/attrs.js?v=37'
 ];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) {
-    // не валим установку, если что-то одно не докачалось
-    return Promise.all(CORE.map(function (u) { return c.add(u).catch(function () {}); }));
+    // Атомарный кеш: при обрыве оставляем предыдущий рабочий набор файлов.
+    return c.addAll(CORE);
   }).then(function () { return self.skipWaiting(); }));
 });
 
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (keys) {
-    return Promise.all(keys.map(function (k) { if (k !== CACHE) return caches.delete(k); }));
+    return Promise.all(keys.map(function (k) { if (/^slova-v[0-9]+$/.test(k) && k !== CACHE) return caches.delete(k); }));
   }).then(function () { return self.clients.claim(); }));
 });
 
@@ -34,7 +37,7 @@ self.addEventListener('fetch', function (e) {
     // Так каждая правка доходит с первого захода, а игра работает без сети.
     e.respondWith(
       fetch(req).then(function (resp) {
-        var copy = resp.clone();
+        if(!resp.ok)return resp; var copy = resp.clone();
         caches.open(CACHE).then(function (c) { c.put('./index.html', copy); });
         return resp;
       }).catch(function () {

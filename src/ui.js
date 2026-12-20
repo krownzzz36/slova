@@ -2,7 +2,7 @@
  * Правила и морфология — в rules.js/morph.js (чистые). Здесь только DOM и состояние. */
 (function () {
   'use strict';
-  var V = '36';                         // версия для ?v= (обход кеша Телеграма)
+  var V = '37';                         // версия для ?v= (обход кеша Телеграма)
   var HINT_PENALTY_MS = 5000;          // штраф за подсказку (ТЗ 4.5)
   var SWAPS_PER_GAME = 3;              // «сменить букву» на игрока за партию
   var TASK_BONUS = 3;                  // (устар.) прежний фикс-бонус
@@ -35,6 +35,7 @@
   var ACH_DONE = new Set();            // разблокированные достижения (ключи)
   var GARDEN = new Set();              // гербарий: собранные редкие/длинные слова (ключи)
   var G = null;
+  var dataReady=false, dictDone=false;
   var dictReady = false, dictDegraded = false;
   var timerId = null, turnStart = 0, warned = false, paused = false, lastTurn = -1;
   var REDUCE_MOTION = false;
@@ -46,8 +47,9 @@
   function fmtSec(ms) { return (ms / 1000).toFixed(1).replace('.', ','); }
   function fmtTot(ms) { var s = Math.round(ms / 1000), m = Math.floor(s / 60); return m + ':' + String(s % 60).padStart(2, '0'); }
   function fmtNum(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
-  function show(id) { var l = document.querySelectorAll('.screen'); for (var i = 0; i < l.length; i++) l[i].classList.remove('on'); $(id).classList.add('on'); }
+  function show(id) { var l = document.querySelectorAll('.screen'); for (var i = 0; i < l.length; i++) l[i].classList.remove('on'); $(id).classList.add('on'); if(window.SlovaSound) SlovaSound.play(id==='game'); try{if(tg&&tg.initData&&tg.BackButton&&tg.isVersionAtLeast('6.1')){if(id==='setup')tg.BackButton.hide();else tg.BackButton.show();}}catch(e){} }
   function buzz(kind) {
+    if(window.SlovaSound) SlovaSound.fx(kind);
     try {
       if (tg && tg.HapticFeedback) {
         if (kind === 'ok') tg.HapticFeedback.impactOccurred('light');
@@ -62,11 +64,10 @@
   /* ---------- тема Telegram ---------- */
   function applyTheme() {
     if (!tg || !tg.themeParams) return;
-    var p = tg.themeParams, r = document.documentElement.style;
-    if (p.bg_color) r.setProperty('--bg', p.bg_color);
-    if (p.secondary_bg_color) r.setProperty('--card', p.secondary_bg_color);
-    if (p.text_color) r.setProperty('--text', p.text_color);
-    if (p.hint_color) r.setProperty('--muted', p.hint_color);
+    var a=document.documentElement;
+    if(tg.initData&&tg.colorScheme)a.dataset.telegramScheme=tg.colorScheme;
+    try{if(tg.initData&&tg.isVersionAtLeast&&tg.isVersionAtLeast('6.1'))tg.setHeaderColor('bg_color');}catch(e){}
+
   }
 
   /* ============ ХРАНИЛИЩЕ ============ */
@@ -172,15 +173,17 @@
   function saveCustom() { Storage.setList('custom', Array.from(CUSTOM)); }
   function saveHistory() { Storage.setList('history', HISTORY.slice(0, 50)); }
   function saveResume() {
-    if (!G || G.daily) return;           // дневной пазл не продолжаем (таймер-атака)
-    Storage.set('resume', {
+    if (!G || G.over) return;
+    Storage.set(G.daily?'dailyResume':'resume', {
+      daily:!!G.daily, dailyLetter:G.dailyLetter||null, dailyDeadline:G.dailyDeadline||0, challenge:G.challenge||null,
+      deadEnd:G.deadEnd, task:G.task, hint:G.hint, hintUsed:G.hintUsedThisTurn, turnPenalty:G.turnPenalty, elapsed:Math.max(0,(paused?pauseStart:Date.now())-turnStart),draft:$('word').value.slice(0,120),
       players: G.players, turn: G.turn, required: G.required, lastWord: G.lastWord, theme: G.theme,
       log: G.log.map(function (e) { return { type: e.type, player: e.player, ms: e.ms, word: e.word, key: e.key, root: e.root, letter: e.letter, manual: e.manual, hinted: e.hinted, score: e.score, bonus: e.bonus, trap: e.trap }; }),
-      memBase: Array.from(G.memBase), cfg: { limit: CFG.limit, memory: CFG.memory, strictRoots: CFG.strictRoots, skipJ: CFG.skipJ, hintLimit: CFG.hintLimit === Infinity ? null : CFG.hintLimit, proper: CFG.proper, anyPos: CFG.anyPos, lives: CFG.lives, tasks: CFG.tasks, kids: CFG.kids },
+      memBase: Array.from(G.memBase), cfg: { gapWin:CFG.gapWin, limit: CFG.limit, memory: CFG.memory, strictRoots: CFG.strictRoots, skipJ: CFG.skipJ, hintLimit: CFG.hintLimit === Infinity ? null : CFG.hintLimit, proper: CFG.proper, anyPos: CFG.anyPos, lives: CFG.lives, tasks: CFG.tasks, kids: CFG.kids },
       words: G.players.reduce(function (s, p) { return s + p.words; }, 0)
     });
   }
-  function clearResume() { Storage.del('resume'); }
+  function clearResume(daily) { Storage.del(daily?'dailyResume':'resume');$(daily?'dailyResume':'resumeBanner').classList.remove('on'); }
 
   /* ============ СЛОВАРЬ (асинхронно) ============ */
   function loadDict() {
@@ -197,7 +200,7 @@
   }
   function degrade() { dictDegraded = true; dictReady = false; status('офлайн — мягкая проверка слов'); }
   function status(html) { $('dictStatus').innerHTML = html; }
-  function enableStart() { $('startBtn').disabled = false; $('kidsBtn').disabled = false; $('botBtn').disabled = false; $('dailyBtn').disabled = false; $('themeBtn').disabled = false; }
+  function enableStart() { dictDone=true; if(!dataReady)return; $('startBtn').disabled = false; $('kidsBtn').disabled = false; $('botBtn').disabled = false; $('dailyBtn').disabled = false; $('themeBtn').disabled = false; }
   function renderThemePick() {
     if (!dictReady) { $('themeList').innerHTML = '<div class="empty">Словарь ещё грузится…</div>'; return; }
     $('themeList').innerHTML = Dict.themeNames().map(function (n) {
@@ -208,6 +211,7 @@
 
   /* ============ ЭКРАН СТАРТА ============ */
   function renderSetup() {
+    $('saveStatus').textContent=Storage.localFailure?'Место для сохранения закончилось: не закрывайте игру.':Storage.backend==='memory'?'Сохранение недоступно: прогресс останется только до закрытия.':'Ход сохраняется автоматически • История в меню';
     var h = '';
     CFG.names.forEach(function (n, i) {
       h += '<div class="prow"><span class="dot" style="background:' + COLORS[i % 6] + '"></span>' +
@@ -311,7 +315,7 @@
     nextTask();
     $('hist').innerHTML = '<div class="empty">Слова появятся здесь.<br>Повторяться нельзя — телефон помнит все.</div>';
     $('word').value = ''; setMsg(''); hideMask(); hidePause();
-    show('game'); render(); startClock();
+    show('game'); enableForm(true); render(); startClock(); saveResume();
     if (G.players[G.turn] && G.players[G.turn].bot) botTurn(); else focusInput();
   }
 
@@ -338,11 +342,11 @@
       : ('Набирай цепочку на «' + letter.toUpperCase() + '». Успей за ' + DAILY_SECONDS + ' сек!');
     $('hist').innerHTML = '<div class="empty">' + head + '</div>';
     $('word').value = ''; setMsg(''); hideMask(); hidePause();
-    show('game'); render(); startClock(); focusInput();
+    show('game'); enableForm(true); render(); startClock();saveResume(); focusInput();
   }
 
   /* ---------- вызов другу по ссылке (Задача 7): без сервера, seed в ссылке ---------- */
-  var BOT_APP_URL = '';   // после @BotFather /newapp вписать 'https://t.me/ИМЯ_БОТА/ИМЯ_АППА' — ссылка станет нативной TG
+  var BOT_APP_URL = 'https://t.me/SlovaTebeNaA_bot';   // после @BotFather /newapp вписать 'https://t.me/ИМЯ_БОТА/ИМЯ_АППА' — ссылка станет нативной TG
   var RU_ALL = 'абвгдежзийклмнопрстуфхцчшщъыьэюя';
   var pendingChallenge = null;
   function b64urlEnc(s) { try { return btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); } catch (e) { return ''; } }
@@ -352,17 +356,17 @@
     return 'c1_' + li + '_' + Math.max(0, score | 0) + '_' + b64urlEnc(String(name || '').slice(0, 14));
   }
   function decodeChallenge(code) {
-    if (!code) return null;
+    if (!code||typeof code!=='string'||!/^c1_\d{1,2}_\d{1,7}_[A-Za-z0-9_-]{0,96}$/.test(code)) return null;
     var p = String(code).split('_');
     if (p[0] !== 'c1' || p.length < 4) return null;
     var li = parseInt(p[1], 10), score = parseInt(p[2], 10);
     if (isNaN(li) || isNaN(score) || li < 0 || li >= RU_ALL.length) return null;
-    return { letter: RU_ALL[li], score: score, name: b64urlDec(p[3]) || 'друг' };
+    return { letter: RU_ALL[li], score: score, name: b64urlDec(p.slice(3).join('_')) || 'друг' };
   }
   function readChallengeParam() {
     var code = null;
     try { if (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) code = tg.initDataUnsafe.start_param; } catch (e) {}
-    if (!code) { var m = location.search.match(/[?&](?:startapp|tgWebAppStartParam|challenge)=([^&]+)/); if (m) code = decodeURIComponent(m[1]); }
+    if (!code) { var m = location.search.match(/[?&](?:startapp|tgWebAppStartParam|challenge)=([^&]+)/); if (m) {try{code=decodeURIComponent(m[1]);}catch(e){return null;}} }
     return decodeChallenge(code);
   }
   function buildChallengeLink(code) {
@@ -381,9 +385,9 @@
     var me = (G.players[0] && G.players[0].name) || 'Игрок';
     var link = buildChallengeLink(encodeChallenge(G.dailyLetter, score, me));
     var txt = '🎯 Я набрал ' + score + ' очк. на «' + G.dailyLetter.toUpperCase() + '» за минуту в «Слова». Побей: ' + link;
-    try { if (tg && tg.switchInlineQuery) { tg.switchInlineQuery(txt, ['users', 'groups']); return; } } catch (e) {}
+    try { if (tg && tg.initData && tg.openTelegramLink) { tg.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent(link)+'&text='+encodeURIComponent('Мой результат: '+score+' очк. Побей его за минуту!')); return; } } catch (e) {}
     if (navigator.share) { navigator.share({ title: 'Слова — вызов', text: txt }).catch(function () {}); return; }
-    try { navigator.clipboard.writeText(txt); setMsgOver('Ссылка-вызов скопирована'); } catch (e) { setMsgOver('Не вышло скопировать'); }
+    try { navigator.clipboard.writeText(txt).then(function(){setMsgOver('Ссылка-вызов скопирована');},function(){setMsgOver('Не удалось скопировать ссылку');}); } catch (e) { setMsgOver('Не вышло скопировать'); }
   }
 
   // Пересчёт производных из memBase + log (устойчиво к отмене): used/roots + счётчики
@@ -507,24 +511,25 @@
   }
 
   /* ---------- часы и пауза ---------- */
-  function startClock() { turnStart = Date.now(); warned = false; if (timerId) clearInterval(timerId); timerId = setInterval(tick, 100); tick(); }
+  function startClock(already) { turnStart = Date.now()-Math.max(0,Number(already)||0); warned = false; if (timerId) clearInterval(timerId); timerId = setInterval(tick, 100); tick(); }
   function stopClock() { if (timerId) { clearInterval(timerId); timerId = null; } }
   function elapsed() { return Date.now() - turnStart; }
   var pauseStart = 0;
   function pauseGame() {
     if (!G || paused || G.over) return;
+    if(window.SlovaSound)SlovaSound.play(false);
     paused = true; pauseStart = Date.now(); stopClock(); stopMic();
     if (botTimer) { clearTimeout(botTimer); botTimer = null; }
-    $('pauseSub').textContent = 'Ходит ' + G.players[G.turn].name + ' · время остановлено';
+    $('pauseSub').textContent = G.daily?'У минутного вызова время продолжает идти.':'Ходит ' + G.players[G.turn].name + ' · время остановлено';
     $('pauseOv').classList.add('on');
   }
   function unpause() {
     if (!paused) return;
     paused = false; $('pauseOv').classList.remove('on');
     var gap = Date.now() - pauseStart;
-    turnStart += gap;                    // «съеденное» паузой время не считаем
-    if (G && G.daily) G.dailyDeadline += gap;  // дневной дедлайн тоже сдвигаем
-    startClock();
+    var before=pauseStart-turnStart; turnStart += gap;                    // «съеденное» паузой время не считаем
+    // The minute is absolute, including while the Mini App is in the background.
+    if(window.SlovaSound)SlovaSound.play(true);startClock(before);
     if (G && G.players[G.turn] && G.players[G.turn].bot) botTurn(); else focusInput();
   }
   function hidePause() { paused = false; $('pauseOv').classList.remove('on'); }
@@ -962,7 +967,7 @@
     updateHintBtn();
     warned = false;
     var act = document.querySelector('.sc.active');
-    if (act && act.scrollIntoView) act.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    if(act){var rail=$('scores');if(act.offsetLeft+act.offsetWidth>rail.scrollLeft+rail.clientWidth||act.offsetLeft<rail.scrollLeft) rail.scrollLeft=act.offsetLeft-rail.offsetLeft;}
   }
 
   function addHist(ev) {
@@ -994,7 +999,7 @@
   }
 
   function setMsg(t, good) { $('msg').textContent = t || ''; $('msg').className = 'msg' + (good ? ' good' : ''); if (!t) { $('overrideBtn').classList.remove('on'); $('fixBtn').classList.remove('on'); } }
-  function focusInput() { try { $('word').focus(); } catch (e) {} }
+  function focusInput() { try { $('word').focus({preventScroll:true}); } catch (e) {} }
   // Превью очков за набираемое слово (база + ловушка). Контекстные бонусы (серия,
   // скорость, задание) не показываем — они известны только на приёме.
   function updatePreview() {
@@ -1008,13 +1013,13 @@
 
   /* ============ ИТОГИ ============ */
   function finish() {
+    if(!G || G.finished)return; G.finished=true; G.over=true; if(window.SlovaSound)SlovaSound.fx('finish');
     stopClock(); stopMic(); hidePause();
     if (botTimer) { clearTimeout(botTimer); botTimer = null; }
     var isDaily = !!(G && G.daily);
     var totalWords = G.players.reduce(function (s, p) { return s + p.words; }, 0);
-    clearResume();
     if (CFG.memory) saveMem(); saveCustom();
-    if (!totalWords && !isDaily) { renderSetup(); show('setup'); return; } // пустой раунд — на старт (ТЗ 4.6)
+    if (!totalWords && !isDaily) { clearResume(false); renderSetup(); show('setup'); return; } // пустой раунд — на старт (ТЗ 4.6)
     if (totalWords) bumpStreak();  // засчитать день в серию (Задача 6)
 
     var st = Stats.compute(G.players, G.log);
@@ -1071,6 +1076,7 @@
 
     renderBreakdown(st);
     if (totalWords) recordHistory(st, winnerI, solo);
+    clearResume(isDaily);
     // достижения (Задача 8): обновить счётчики, показать новые разблокировки
     var hardBot = G.players.some(function (p) { return p.bot && p.level === 'hard'; });
     var beatHard = hardBot && winnerI >= 0 && G.players[winnerI] && !G.players[winnerI].bot;
@@ -1093,7 +1099,7 @@
     var wp = st.players[winnerI];
     var rec = {
       t: Date.now(),
-      solo: solo, daily: !!(G && G.daily), lives: CFG.lives, tasks: CFG.tasks, proper: CFG.proper, anyPos: CFG.anyPos,
+      chain:G.log.filter(function(e){return e.type==='word';}).map(function(e){return e.word;}), solo: solo, daily: !!(G && G.daily), lives: CFG.lives, tasks: CFG.tasks, proper: CFG.proper, anyPos: CFG.anyPos,
       totalWords: st.totalWords, totalScore: st.totalScore, durationMs: st.durationMs,
       winner: wp ? wp.name : '', winnerAvg: (wp && wp.words) ? wp.avg : null,
       winnerScore: wp ? (wp.score || 0) : 0,
@@ -1378,14 +1384,19 @@
         '<span class="gd">' + fmtDate(g.t) + '</span>' +
         '<span class="gw">' + esc(head) + '</span>' +
         '<span class="gm">' + g.totalWords + ' сл.</span><span class="arr">›</span></div>' +
-        '<div class="gb">' + tagHtml + rows + top + '</div></div>';
+        '<div class="gb">' + tagHtml + rows + top + (Array.isArray(g.chain)&&g.chain.length?'<div style="margin-top:7px">Цепочка: '+g.chain.map(esc).join(' → ')+'</div>':'') + '</div></div>';
     }).join('');
   }
 
   /* ============ ПРОДОЛЖЕНИЕ РАУНДА ============ */
   function checkResume() {
+    Storage.get('dailyResume',function(r){if(!r||!r.daily||!Array.isArray(r.log)||!r.players||!r.players[0]){$('dailyResume').classList.remove('on');return;}
+      var left=Math.max(0,Math.ceil((r.dailyDeadline-Date.now())/1000));
+      $('dailyResumeText').textContent=left?'Минутный раунд: осталось около '+left+' с.':'Минута истекла. Открыть итог раунда?';
+      $('dailyResume').classList.add('on');
+      $('dailyResumeYes').onclick=function(){resumeGame(r);};$('dailyResumeNo').onclick=function(){if(confirm('Удалить этот минутный раунд?'))clearResume(true);};});
     Storage.get('resume', function (r) {
-      if (!r || !r.log || !r.words) return;
+      if (!r || !Array.isArray(r.log) || !Array.isArray(r.players)||!r.players.length||!r.players[r.turn]) {$('resumeBanner').classList.remove('on');return;}
       $('resumeText').textContent = 'Продолжить прерванный раунд? ' + r.words + ' сл., ' + r.players.length + ' игр.';
       $('resumeBanner').classList.add('on');
       $('resumeYes').onclick = function () { resumeGame(r); };
@@ -1393,27 +1404,27 @@
     });
   }
   function resumeGame(r) {
+    if(r.daily)$('dailyResume').classList.remove('on');
     $('resumeBanner').classList.remove('on');
     if (r.cfg) {
       var c = r.cfg;
-      CFG.limit = c.limit; CFG.memory = c.memory; CFG.strictRoots = c.strictRoots; CFG.skipJ = c.skipJ;
+      if(c.gapWin!=null)CFG.gapWin=c.gapWin; CFG.limit = c.limit; CFG.memory = c.memory; CFG.strictRoots = c.strictRoots; CFG.skipJ = c.skipJ;
       CFG.hintLimit = c.hintLimit === null ? Infinity : c.hintLimit;
       CFG.proper = !!c.proper; CFG.anyPos = !!c.anyPos; CFG.lives = c.lives || 0; CFG.tasks = !!c.tasks; CFG.kids = !!c.kids;
     }
     (r.players || []).forEach(function (p) { if (p.hints == null) p.hints = 0; if (p.swaps == null) p.swaps = SWAPS_PER_GAME; });
     G = {
+      daily:!!r.daily,dailyLetter:r.dailyLetter||null,dailyDeadline:r.dailyDeadline||0,challenge:r.challenge||null,
       players: r.players, turn: r.turn, required: r.required, lastWord: r.lastWord, deadEnd: false, theme: r.theme || null,
       memBase: new Set(r.memBase || []), used: new Set(), usedRoots: {}, usedFirstCount: {},
       log: r.log, streak: 0, turnPenalty: 0, task: null, over: false, hint: null, hintUsedThisTurn: false, pending: null
     };
-    syncDerived(); nextTask();
-    var nx = G.lastWord ? computeNext(G.lastWord) : { letter: G.required, dead: false };
-    G.required = nx.letter; G.deadEnd = nx.dead;
+    syncDerived(); if(r.task)G.task=r.task;else nextTask(); G.deadEnd=!!r.deadEnd; G.hint=r.hint||null; G.hintUsedThisTurn=!!r.hintUsed;G.turnPenalty=Number(r.turnPenalty)||0;
     $('hist').innerHTML = '';
     if (!G.log.length) $('hist').innerHTML = '<div class="empty">Слова появятся здесь.</div>';
     G.log.forEach(function (e) { addHist(e); });
-    setMsg(''); hideMask();
-    show('game'); render(); startClock();
+    $('word').value=r.draft||'';setMsg(''); hideMask();hidePause();enableForm(true);
+    show('game'); render(); if(G.hint)showRichHint(G.hint,G.hint.stage||1); startClock(r.elapsed);if(G.finished)return;
     if (G.players[G.turn] && G.players[G.turn].bot) botTurn(); else focusInput();
   }
 
@@ -1500,7 +1511,7 @@
       var w = e.target.closest ? e.target.closest('.w') : null;
       if (w && !w.parentNode.classList.contains('pass')) openWordCard(w.textContent);
     });
-    $('clearHistory').addEventListener('click', function () { HISTORY = []; saveHistory(); renderHistory(); });
+    $('clearHistory').addEventListener('click', function () { if(HISTORY.length&&!window.confirm('Удалить историю всех завершённых партий?'))return; HISTORY = []; saveHistory(); renderHistory(); });
     $('historyList').addEventListener('click', function (e) { var it = e.target.closest ? e.target.closest('.gitem') : null; if (it) it.classList.toggle('open'); });
 
     $('obClose').addEventListener('click', closeOnboard);
@@ -1546,7 +1557,7 @@
     $('againKeep').addEventListener('click', function () { CFG.memory = true; saveCfg(); renderSetup(); newGame(); });
     $('againFresh').addEventListener('click', function () { CFG.memory = false; MEM.clear(); saveMem(); renderSetup(); newGame([]); });
     $('shareBtn').addEventListener('click', shareImage);
-    $('menuBtn').addEventListener('click', function () { renderSetup(); show('setup'); });
+    $('menuBtn').addEventListener('click', function () { renderSetup(); show('setup'); checkResume(); });
 
     // Сворачивание/гашение экрана: сохраняем и ставим на паузу, чтобы фоновое
     // время не «съедалось» (телефон в кармане на прогулке).
@@ -1554,29 +1565,32 @@
       if (document.hidden) { try { if (TTS) TTS.cancel(); } catch (e) {} }
       if (document.hidden && G && $('game').classList.contains('on')) { saveResume(); pauseGame(); }
     });
-    window.addEventListener('resize', function () { if (document.querySelector('#game.on')) { var a = document.querySelector('.sc.active'); if (a && a.scrollIntoView) a.scrollIntoView({ block: 'nearest' }); } });
+    function suspendGame(){if(G&&!G.over&&$('game').classList.contains('on')){pauseGame();saveResume();}}
+    window.addEventListener('pagehide',suspendGame); if(tg&&tg.onEvent)tg.onEvent('deactivated',suspendGame);
   }
 
   /* ============ СТАРТ ============ */
   function boot() {
-    if (/[?&]debug=1/.test(location.search)) { // отладочная консоль в WebView (ТЗ §13)
-      var d = document.createElement('script'); d.src = 'https://cdn.jsdelivr.net/npm/eruda';
-      d.onload = function () { try { window.eruda && window.eruda.init(); } catch (e) {} };
-      document.head.appendChild(d);
-    }
     if (tg) { try { tg.ready(); tg.expand(); applyTheme(); tg.onEvent && tg.onEvent('themeChanged', applyTheme); } catch (e) {} }
     bind();
+    try {if(tg&&tg.initData&&tg.BackButton&&tg.isVersionAtLeast('6.1'))tg.BackButton.onClick(function(){
+      if(window.FriendDuelUI&&FriendDuelUI.close())return;
+      if($('wordCard').classList.contains('on'))return closeWordCard();
+      if($('onboard').classList.contains('on'))return closeOnboard();
+      if($('game').classList.contains('on')){if(paused)$('pauseMenu').click();else pauseGame();return;}
+      renderSetup();show('setup');checkResume();
+    });} catch(e){}
     $('startBtn').disabled = true; $('kidsBtn').disabled = true; $('botBtn').disabled = true; $('dailyBtn').disabled = true; $('themeBtn').disabled = true;
     loadAll(function () {
-      renderSetup(); checkResume();
+      dataReady=true; if(dictDone)enableStart(); renderSetup(); checkResume();
       var ch = readChallengeParam();          // вызов по ссылке (Задача 7)
       if (ch) showChallengeBanner(ch);
-      Storage.get('onboarded', function (v) { if (!v && !ch) showOnboard(); });  // первый запуск (Задача 1)
+      Storage.get('onboarded', function (v) { if ($('setup').classList.contains('on') && !v && !ch && !(window.FriendDuel && FriendDuel.codeFrom(window)) && !(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.start_param)) showOnboard(); });  // первый запуск (Задача 1)
     });
     loadDict();
     // офлайн + мгновенное повторное открытие
     if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
-      try { navigator.serviceWorker.register('sw.js?v=' + V); } catch (e) {}
+      try { navigator.serviceWorker.register('sw.js?v=' + V).catch(function(){}); } catch (e) {}
     }
   }
 

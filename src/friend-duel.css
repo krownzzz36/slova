@@ -1,0 +1,21 @@
+/* Native modal or a viewport-contained fallback, including Telegram content safe area. */
+#friendDuelSheet{box-sizing:border-box;position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,520px);border:1px solid var(--line,#ddd);border-radius:24px 24px 0 0;background:var(--bg,#19191e);color:var(--text,#eee);padding:0;max-height:calc(100% - 12px);max-height:calc(min(var(--tg-viewport-height,100dvh),100dvh) - max(env(safe-area-inset-top),var(--tg-content-safe-area-inset-top,0px)) - 12px);overflow:auto;overscroll-behavior:contain;z-index:10000}
+#friendDuelSheet:not([open]){display:none}
+#friendDuelSheet::backdrop{background:rgba(12,13,16,.55)}
+#friendDuelSheet .fd-inner{max-width:100%;padding:16px max(16px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom),var(--tg-content-safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left));display:grid;gap:12px}
+#friendDuelSheet .fd-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#friendDuelSheet h2,#friendDuelSheet h3,#friendDuelSheet p{margin:0;overflow-wrap:anywhere}
+#friendDuelSheet h2{font-size:clamp(20px,5vw,25px)}
+#friendDuelSheet .fd-kicker{font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:800;color:var(--accent)}
+#friendDuelSheet .fd-body{display:grid;gap:11px}
+#friendDuelSheet .fd-muted{font-size:14px;line-height:1.45;color:var(--muted)}
+#friendDuelSheet .fd-close{border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--text);min-width:44px;min-height:44px;font:inherit;cursor:pointer}
+#friendDuelSheet input{min-width:0;width:100%;font:inherit;font-size:18px;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:12px}
+#friendDuelSheet form{display:grid;gap:8px}
+#friendDuelSheet .fd-chain{margin:0;padding:0;display:grid;gap:5px;list-style:none}
+#friendDuelSheet .fd-chain li{display:flex;align-items:baseline;gap:8px;background:var(--card);border-radius:9px;padding:8px 11px;overflow-wrap:anywhere}
+#friendDuelSheet .fd-chain small{color:var(--muted);flex:0 0 42px}
+#friendDuelSheet .fd-status:not(:empty){border-left:3px solid var(--accent);padding:4px 8px;font-size:14px}
+#friendDuelSheet .fd-board{display:flex;align-items:baseline;justify-content:space-between;gap:6px;border:1px solid var(--line);border-radius:14px;padding:12px;font-variant-numeric:tabular-nums;background:var(--card)}
+#friendDuelSheet .fd-board strong{font-size:24px}
+#friendDuelSheet .fd-archive{display:grid;gap:6px}

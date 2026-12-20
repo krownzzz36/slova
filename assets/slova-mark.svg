@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640" viewBox="0 0 640 640">
+<title>Слова, тебе на А</title><rect width="640" height="640" rx="128" fill="#84291e"/>
+<rect x="72" y="59" width="496" height="514" rx="85" fill="#5c1c18"/>
+<rect x="72" y="49" width="496" height="514" rx="85" fill="#ae392b"/>
+<rect x="96" y="75" width="448" height="461" rx="66" fill="none" stroke="#d56d4f" stroke-width="4"/>
+<g fill="#fff1d2"><path fill-rule="evenodd" d="M143 441v-17l30-8 128-265 48-10 115 275 32 8v17H352v-17l34-8-22-58H250l-25 58 34 8v17zm121-116h86l-41-112z"/>
+<path d="M174 479h248v-13l30 19-30 20v-13H174z"/></g>
+<circle cx="480" cy="147" r="13" fill="#f3bd75"/></svg>
