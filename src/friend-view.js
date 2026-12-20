@@ -32,6 +32,8 @@ function waitDict(fn){
   function tryIt(){if(run!==requestId||!sheet.open)return;if(w.Dict&&w.Dict.ready&&w.Rules){safe(fn);return;}
     if(Date.now()>end){stage('Словарь не загрузился');el('p','Для поединка оба устройства проверяют слова по одному словарю. Подключитесь к сети и откройте игру снова.','fd-muted',body);btn('Проверить ещё раз',function(){waitDict(fn);},true);return;}
     stage('Загружаем словарь…');waitTimer=setTimeout(tryIt,120);}
+  if(w.SlovaDictionary){stage('Готовим игровой словарь…');w.SlovaDictionary.ensure().then(function(ok){if(run!==requestId||!sheet.open)return;if(ok)safe(fn);else{
+    stage('Словарь не загрузился');el('p','Подключитесь к сети, чтобы загрузить словарь для обоих игроков.','fd-muted',body);btn('Проверить ещё раз',function(){waitDict(fn);},true);}});return;}
   tryIt();
 }
 function home(){

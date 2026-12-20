@@ -1,15 +1,16 @@
 /* Service Worker — офлайн и мгновенное повторное открытие (ТЗ 4.1.3, §9).
  * При обновлении версии игры поднять CACHE — старый кеш удалится сам. */
-var CACHE = 'slova-v38';
+var CACHE = 'slova-v39';
+var LEX='slova-lex-d1',WORDS=['dict-data','themes','attrs'];
+function wordUrl(n){return './data/'+n+'.js?lex=d1';}
 var CORE = [
-  './', './index.html','./assets/online.css?v=38','./src/online-config.js?v=38','./src/online-client.js?v=38','./src/online-view.js?v=38','./assets/mobile.css?v=38','./src/mobile.js?v=38','./src/sound.js?v=38',
-  './src/friend-duel.css?v=38','./src/friend-duel.js?v=38','./src/friend-view.js?v=38',
-  './assets/slova-mark.svg?v=38','./assets/slova-180.png?v=38','./app.webmanifest?v=38',
-  './src/rules.js?v=38', './src/morph.js?v=38', './src/dict.js?v=38',
-  './src/stats.js?v=38', './src/storage.js?v=38', './src/sharecard.js?v=38',
-  './src/score.js?v=38', './src/bot.js?v=38', './src/wiki.js?v=38', './src/ui.js?v=38',
-'./fonts/ptserif-400-cyrillic.woff2', './fonts/playfairdisplay-800-latin.woff2', './fonts/playfairdisplay-700-cyrillic.woff2', './fonts/playfairdisplay-800-cyrillic.woff2', './fonts/playfairdisplay-700-latin.woff2', './fonts/ptserif-400-latin.woff2', './fonts/ptserif-700-cyrillic.woff2', './fonts/ptserif-700-latin.woff2',
-  './data/dict-data.js?v=38', './data/themes.js?v=38', './data/attrs.js?v=38'
+  './', './index.html','./assets/online.css?v=39','./src/online-config.js?v=39','./src/online-client.js?v=39','./src/online-view.js?v=39','./assets/mobile.css?v=39','./src/mobile.js?v=39','./src/sound.js?v=39',
+  './src/friend-duel.css?v=39','./src/friend-duel.js?v=39','./src/friend-view.js?v=39',
+  './assets/slova-mark.svg?v=39','./assets/slova-180.png?v=39','./app.webmanifest?v=39',
+  './src/rules.js?v=39', './src/morph.js?v=39', './src/dict.js?v=39',
+  './src/stats.js?v=39', './src/storage.js?v=39', './src/sharecard.js?v=39',
+  './src/score.js?v=39', './src/bot.js?v=39', './src/wiki.js?v=39', './src/ui.js?v=39',
+'./fonts/ptserif-400-cyrillic.woff2', './fonts/playfairdisplay-800-latin.woff2', './fonts/playfairdisplay-700-cyrillic.woff2', './fonts/playfairdisplay-800-cyrillic.woff2', './fonts/playfairdisplay-700-latin.woff2', './fonts/ptserif-400-latin.woff2', './fonts/ptserif-700-cyrillic.woff2', './fonts/ptserif-700-latin.woff2'
 ];
 
 self.addEventListener('install', function (e) {
@@ -20,9 +21,17 @@ self.addEventListener('install', function (e) {
 });
 
 self.addEventListener('activate', function (e) {
-  e.waitUntil(caches.keys().then(function (keys) {
-    return Promise.all(keys.map(function (k) { if (/^slova-v[0-9]+$/.test(k) && k !== CACHE) return caches.delete(k); }));
-  }).then(function () { return self.clients.claim(); }));
+  e.waitUntil((async function(){
+    var keys=await caches.keys(),lex=await caches.open(LEX);
+    var olds=keys.filter(function(k){return /^slova-v(36|37|38)$/.test(k);}).sort().reverse();
+    // These releases ship the same word data; preserve already downloaded files
+    // before pruning old app shells. Fresh online-only installs transfer none.
+    for(var n of WORDS){var dest=wordUrl(n);if(await lex.match(dest))continue;
+      for(var k of olds){var existing=await (await caches.open(k)).match('./data/'+n+'.js',{ignoreSearch:true});
+        if(existing){await lex.put(dest,existing);break;}}}
+    await Promise.all(keys.filter(function(k){return /^slova-v[0-9]+$/.test(k)&&k!==CACHE;}).map(function(k){return caches.delete(k);}));
+    await self.clients.claim();
+  })());
 });
 
 self.addEventListener('fetch', function (e) {
@@ -31,6 +40,11 @@ self.addEventListener('fetch', function (e) {
   var url = new URL(req.url);
   if (url.origin !== self.location.origin) return; // чужое (telegram CDN) — как есть
 
+  if(url.searchParams.get('lex')==='d1'&&WORDS.some(function(n){return url.pathname.endsWith('/data/'+n+'.js');})){
+    e.respondWith((async function(){var c=await caches.open(LEX),hit=await c.match(req);
+      if(hit)return hit;var res=await fetch(req);if(res.ok){try{await c.put(req,res.clone());}catch(e){}}return res;})());
+    return;
+  }
   var isNav = req.mode === 'navigate' || (req.headers.get('accept') || '').indexOf('text/html') !== -1;
   if (isNav) {
     // HTML — network-first: свежая версия сразу, когда онлайн; кеш — только офлайн.

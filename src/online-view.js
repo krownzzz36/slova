@@ -3,7 +3,7 @@
 'use strict';
 var A=w.SlovaOnline;if(!A)return;
 var dialog,body,title,status,mode='menu',x=null,view=null,serial=0,flight=null,timer=null,foreground=true,wait=1100,sending=false,network='online',incoming=A.launch();
-var explain={bad_word:'Слово не прошло проверку. Нужна цепочка по последней букве, без повторов.',auth:'Этот вход уже недоступен. Откройте новую комнату.',room_full:'В комнате уже два игрока. Для вас нужна новая ссылка.',expired:'Срок комнаты истёк. Создайте новый поединок.',not_found:'Комната не найдена. Проверьте ссылку.',bad_invite:'Эта ссылка не подходит. Попросите друга прислать приглашение заново.',room_waiting:'Дождитесь, пока друг войдёт.',not_your_turn:'Уже ходит друг. Обновляю игру.',stale:'Ход уже изменился. Обновляю игру.',room_finished:'Партия уже закончилась.',storage:'Не удаётся сохранить вход на этом устройстве. Разрешите хранилище и откройте игру снова.',network:'Нет связи с комнатой. Подключаюсь снова.',unavailable_api:'Онлайн-режим сейчас недоступен. Можно играть на одном телефоне или по обмену ссылками.',rate_limit:'Слишком много попыток. Немного подождите.',operation_conflict:'Ход уже обновился на другом экране. Проверьте доску.',request_failed:'Не удалось открыть онлайн-режим. Попробуйте ещё раз.'};
+var explain={bad_word:'Слово не прошло проверку. Нужна цепочка по последней букве, без повторов.',auth:'Этот вход уже недоступен. Откройте новую комнату.',room_full:'В комнате уже два игрока. Для вас нужна новая ссылка.',expired:'Срок комнаты истёк. Создайте новый поединок.',not_found:'Комната не найдена. Проверьте ссылку.',bad_invite:'Эта ссылка не подходит. Попросите друга прислать приглашение заново.',room_waiting:'Дождитесь, пока друг войдёт.',not_your_turn:'Уже ходит друг. Обновляю игру.',stale:'Ход уже изменился. Обновляю игру.',room_finished:'Партия уже закончилась.',storage:'Не удаётся сохранить вход на этом устройстве. Разрешите хранилище и откройте игру снова.',network:'Нет связи с комнатой. Подключаюсь снова.',unavailable_api:'Онлайн-режим сейчас недоступен. Можно играть на одном телефоне или по обмену ссылками.',rate_limit:'Слишком много попыток. Немного подождите.',operation_conflict:'Ход уже обновился на другом экране. Проверьте доску.',rematch_closed:'Эта встреча завершена. Для новой игры создайте комнату.',vote_locked:'Ваш ответ уже принят.',rematch_not_ready:'Реванш доступен только после окончания раунда.',request_failed:'Не удалось открыть онлайн-режим. Попробуйте ещё раз.'};
 function message(e){return(e&&e.code==='bad_word'&&e.hint)||explain[e&&e.code]||explain.request_failed;}
 function E(tag,cls,text,into){var z=d.createElement(tag);if(cls)z.className=cls;if(text!==null&&text!==undefined)z.textContent=text;if(into)into.appendChild(z);return z;}
 function B(text,fn,soft,into){
@@ -14,7 +14,12 @@ function setStatus(s){if(status&&status.textContent!==s)status.textContent=s;}
 function main(t){title.textContent=t;body.replaceChildren();if(dialog.open)dialog.scrollTop=0;setStatus('');view=null;}
 function header(b){var t=A.telegram();try{if(t&&t.initData&&t.BackButton&&t.isVersionAtLeast('6.1')){b?t.BackButton.show():t.BackButton.hide();}}catch(e){}}
 function audio(on){if(w.SlovaSound)w.SlovaSound.play(on);}
-function buzz(x){if(w.SlovaSound)w.SlovaSound.fx(x);}
+function buzz(x){
+ if(w.SlovaSound)w.SlovaSound.fx(x);
+ try{var t=A.telegram(),h=t&&t.initData&&t.HapticFeedback;if(!h||!t.isVersionAtLeast('6.1'))return;
+  if(x==='finish')h.notificationOccurred('success');else if(x==='ok')h.impactOccurred('light');else if(x==='warn')h.notificationOccurred('warning');
+ }catch(e){}
+}
 function stop(){clearTimeout(timer);timer=null;if(flight){flight.abort();flight=null;}}
 function reset(next){serial++;stop();mode=next;sending=false;network='online';wait=1100;}
 function open(){if(!dialog)mount();if(dialog.open)return;if(dialog.showModal)dialog.showModal();else dialog.setAttribute('open','');header(true);}
@@ -23,15 +28,18 @@ function clearShare(){try{var u=new URL(w.location.href);['tgWebAppStartParam','
 function masked(r){return r&&r.expiresAt>Date.now();}
 function home(){
  open();reset('menu');x=null;audio(false);A.setActive(null);main('Онлайн вдвоём');
- E('p','ol-muted','Одна ссылка, одна партия. Друг входит со своего телефона, а ходы и счёт обновляются сами.',body);
+ E('p','ol-muted','Пригласите друга один раз. Ходы, счёт и реванш работают в этой же комнате.',body);
+ var info=E('details','ol-guide',null,body);E('summary',null,'Правила за 15 секунд',info);
+ E('p','ol-muted','Начните на «А», затем называйте слово на последнюю букву. Ь, Ъ, Ы и Й в конце пропускаются. По пять слов без таймера. Буква даёт одно очко; повторяться нельзя. В реванше первым ходит другой игрок.',info);
  if(!A.available){E('p','ol-muted',explain.unavailable_api,body);return;}
  var jar=A.load();
  B('Создать комнату',function(){return enter('create');});
  B('Войти по приглашению',paste,true);
+ if(!jar.rows.length)E('p','ol-empty','Сыгранных встреч пока нет. Создайте первую комнату или откройте приглашение друга.',body);
  if(jar.rows.length){E('h3',null,'Мои партии',body);var box=E('div','ol-archive',null,body);
   jar.rows.forEach(function(r){var i=r.room.seat==='A'?0:1,m=r.room.words;
    B((r.room.phase==='done'?'Завершена':!masked(r.room)?'Истекла':r.room.phase==='waiting'?'Ожидает друга':'Продолжить')+
-    ' · '+r.room.scores[i]+':'+r.room.scores[1-i]+' · '+m.length+'/10'+(m.length?' · '+m.at(-1):''),function(){return resume(r);},true,box);});}
+    ' · раунд '+r.room.round+' · '+r.room.scores[i]+':'+r.room.scores[1-i]+' · '+m.length+'/10'+(m.length?' · '+m.at(-1):''),function(){return resume(r);},true,box);});}
 }
 function paste(){
  reset('paste');main('Войти в комнату');E('p','ol-muted','Вставьте ссылку, которую вам прислал друг.',body);var form=E('form',null,null,body),i=E('input',null,null,form);
@@ -71,27 +79,40 @@ function share(txt){var t=A.telegram();if(t&&t.initData&&t.openTelegramLink){try
 function shell(){
  var previous=status.textContent;main('Онлайн вдвоём');setStatus(previous);var board=E('div','ol-board',null,body);E('span',null,'Вы',board);var score=E('strong',null,'0 : 0',board);E('span',null,'Друг',board);
  var banner=E('div','ol-turn',null,body),turn=E('h3',null,null,banner),subtitle=E('p','ol-muted',null,banner);
+ var rounds=E('div','ol-roundbar',null,body),roundText=E('strong',null,null,rounds),roundProgress=E('span',null,null,rounds);
  var controls=E('div','ol-controls',null,body),chainHeader=E('h3','ol-chainhead','Цепочка',body),chain=E('ol','ol-chain',null,body);
- B('Мои партии',home,true);view={board:board,score:score,turn:turn,subtitle:subtitle,controls:controls,chain:chain,chainHeader:chainHeader,key:'',n:-1};
+ var past=E('div','ol-history',null,body);B('Мои партии',home,true);view={past:past,round:roundText,progress:roundProgress,banner:banner,board:board,score:score,turn:turn,subtitle:subtitle,controls:controls,chain:chain,chainHeader:chainHeader,key:'',n:-1};
 }
 function mounted(){return dialog&&dialog.open&&mode==='room'&&x;}
 function visible(){return mounted()&&foreground&&!d.hidden;}
-function canPoll(){return visible()&&x.room.phase!=='done'&&masked(x.room)&&network!=='stopped';}
+function canPoll(force){return visible()&&(force||x.room.phase!=='done'||x.room.rematch.available||!!x.pendingVote)&&masked(x.room)&&network!=='stopped';}
 function letter(r){if(!r.words.length)return 'А';if(w.Rules&&w.Rules.nextLetter)return (w.Rules.nextLetter(r.words.at(-1),true)||'а').toUpperCase();return r.words.at(-1).replace(/[ьъый]+$/i,'').slice(-1).toUpperCase();}
 function render(){
  if(!mounted())return;
  var r=x.room,i=r.seat==='A'?0:1,mine=r.turn===r.seat;
- var pending=x.pending, expired=!masked(r), phase=r.phase, type=phase==='done'?'done':expired?'expired':phase==='waiting'?'waiting':mine?'turn':'other';
+ var pending=x.pending,pendingVote=x.pendingVote,expired=!masked(r), phase=r.phase, type=phase==='done'?'done':expired?'expired':phase==='waiting'?'waiting':mine?'turn':'other';
  if(!view||view.type!==type) {shell();view.type=type;}
- var k=type+':'+r.id+':'+r.revision+':'+(pending&&pending.opId||'')+':'+sending;
+ var k=type+':'+r.id+':'+r.round+':'+r.revision+':'+r.rematch.self+':'+r.rematch.opponent+':'+r.rematch.available+':'+(pending&&pending.opId||'')+':'+(pendingVote&&pendingVote.opId||'')+':'+sending;
  var changed=view.key!==k;view.key=k;
  view.score.textContent=r.scores[i]+' : '+r.scores[1-i];
+ view.round.textContent='Раунд '+r.round+' из 5';view.progress.textContent=r.words.length+' / 10 слов';
+ view.banner.dataset.phase=type;
+ var series=r.history.map(function(t){return t.round;}).join(',')+':'+r.phase;if(view.series!==series){
+  view.series=series;view.past.replaceChildren();
+  if(r.history.length){
+   var ended=r.history.concat(r.phase==='done'?[r]:[]),win=[0,0],draw=0;
+   ended.forEach(function(a){if(a.scores[i]===a.scores[1-i])draw++;else win[a.scores[i]>a.scores[1-i]?0:1]++;});
+   E('p','ol-series-score','По раундам: вы '+win[0]+' · друг '+win[1]+(draw?' · ничьих '+draw:''),view.past);
+   var log=E('details','ol-guide',null,view.past);E('summary',null,'Предыдущие раунды · '+r.history.length,log);
+   r.history.forEach(function(prev){var item=E('div','ol-previous',null,log);E('strong',null,'Раунд '+prev.round+' · '+prev.scores[i]+' : '+prev.scores[1-i],item);E('p','ol-muted',prev.words.join(' → '),item);});
+  }
+ }
  audio(type==='turn'||type==='other');
- if(view.n!==r.words.length){view.n=r.words.length;view.chain.replaceChildren();view.chainHeader.textContent='Цепочка · '+r.words.length+'/10';
-  r.words.forEach(function(word,j){var li=E('li',null,null,view.chain);E('small',null,j%2===i?'Вы':'Друг',li);E('b',null,word,li);});}
- title.textContent=type==='done'?'Итог поединка':'Онлайн вдвоём';
+ if(view.n!==r.round+':'+r.words.length){view.n=r.round+':'+r.words.length;view.chain.replaceChildren();view.chainHeader.textContent='Цепочка · '+r.words.length+'/10';
+  r.words.forEach(function(word,j){var li=E('li',null,null,view.chain);E('small',null,(j+(r.starter==='B'?1:0))%2===i?'Вы':'Друг',li);E('b',null,word,li);});}
+ title.textContent=type==='done'?'Итог раунда '+r.round:'Онлайн вдвоём';
  view.turn.textContent=({waiting:'Ждём друга',expired:'Комната закрыта',done:r.scores[i]===r.scores[1-i]?'Ничья':r.scores[i]>r.scores[1-i]?'Вы победили!':'Победил друг!',turn:'Ваш ход · на «'+letter(r)+'»',other:'Ход друга'})[type];
- view.subtitle.textContent=({waiting:'Отправьте одну ссылку. Как только друг войдёт, игра начнётся здесь.',expired:'Срок действия истёк. Старую ссылку нельзя использовать.',done:'Пять ходов у каждого. Итог уже виден обоим игрокам.',turn:'Введите слово на последнюю букву. Одно новое слово за ход.',other:'Как только друг ответит, слово появится здесь автоматически.'})[type];
+ view.subtitle.textContent=({waiting:'Отправьте одну ссылку. Как только друг войдёт, игра начнётся здесь.',expired:'Срок действия истёк. Старую ссылку нельзя использовать.',done:r.rematch.available?'Результат виден обоим. Хотите ещё раунд в этой комнате?':'Результат сохранён у обоих.',turn:'Введите слово на последнюю букву. Одно новое слово за ход.',other:'Как только друг ответит, слово появится здесь автоматически.'})[type];
  if(!changed)return;
  var control=view.controls,prevInput=control.querySelector('input:not([readonly])'),draft=prevInput&&prevInput.value;
  var focus=prevInput&&d.activeElement===prevInput;control.replaceChildren();
@@ -99,7 +120,21 @@ function render(){
   if(x.inviteCode){var url=A.link(r.id,x.inviteCode);B('Пригласить друга',function(){return share(url);},false,control);B('Скопировать ссылку',function(){return copy(url);},true,control);}
   else E('p','ol-muted','Приглашение сохранено на устройстве, где создавалась комната.',control);
  }
- if(type==='done'||type==='expired'){B('Создать новую комнату',function(){return enter('create');},false,control);}
+ if(type==='done'){
+  if(pendingVote){E('p','ol-muted','Подтверждаем ваш ответ…',control);var again=B('Проверить отправку',function(){return reply('');},true,control);again.disabled=sending;}
+  else if(expired||!r.rematch.available){
+   E('p','ol-muted',r.round>=5?'Сыграны все пять раундов.':r.rematch.opponent==='declined'?'Друг завершил встречу.':r.rematch.self==='declined'?'Вы завершили встречу.':'Встреча не ждёт новых ответов.',control);
+   B('Создать новую комнату',function(){return enter('create');},false,control);
+  }else if(r.rematch.self==='accepted'){
+   var note=E('div','ol-wait-note','Вы согласились. Ждём решение друга.',control);note.setAttribute('role','status');
+  }else{
+   if(r.rematch.opponent==='accepted')E('p','ol-muted','Друг готов к реваншу. Если согласитесь, следующий раунд начнётся здесь.',control);
+   B(r.rematch.opponent==='accepted'?'Принять реванш':'Реванш',function(){return reply('accept');},false,control);
+   B('Закончить встречу',function(){return reply('decline');},true,control);
+  }
+  return;
+ }
+ if(type==='expired'){B('Создать новую комнату',function(){return enter('create');},false,control);return;}
  if(pending&&!expired&&type!=='done'){
   E('p','ol-muted','Проверяем ход «'+pending.word+'». Повтор не добавит новое слово.',control);
   var retry=B(sending?'Отправляем…':'Проверить отправку',function(){return send('');},true,control);retry.disabled=sending;
@@ -111,16 +146,21 @@ function render(){
  }
 }
 function resume(v){open();reset('room');x=v;A.setActive(v.room.id);view=null;render();
- if(masked(v.room)&&v.room.phase!=='done'){setStatus('Подключаемся к комнате…');poll(true);}}
+ if(masked(v.room)){if(v.room.phase!=='done')setStatus('Подключаемся к комнате…');poll(true);}}
 function retryLater(ms){clearTimeout(timer);if(canPoll())timer=setTimeout(function(){poll(false);},ms);else if(mounted()&&!masked(x.room)&&x.room.phase!=='done'){render();setStatus(explain.expired);}}
 async function poll(first){
- if(!canPoll()||flight||sending)return;
+ if(!canPoll(first)||flight||sending)return;
  var marker=serial,local=new AbortController();flight=local;
  try{
-  var old=x.room,wasPending=x.pending,xnew=await A.refresh(x,local.signal);if(marker!==serial||local.signal.aborted)return;
+  var old=x.room,wasPending=x.pending,wasVote=x.pendingVote,xnew=await A.refresh(x,local.signal);if(marker!==serial||local.signal.aborted)return;
   x=xnew;var recovered=network==='retry'||first;wait=1100;
-  if(wasPending&&!x.pending)setStatus('Слово засчитано');else if(network!=='online'||first)setStatus('На связи');network='online';
-  if(old.revision!==x.room.revision){if(old.phase==='playing'&&x.room.phase==='done')buzz('finish');else if(old.words.length<x.room.words.length)buzz('ok');render();}
+  if(old.round!==x.room.round)setStatus('Реванш начался');
+  else if(wasPending&&!x.pending)setStatus('Слово засчитано');
+  else if(wasVote&&!x.pendingVote)setStatus('Ответ принят');
+  else if(network!=='online'||first)setStatus('На связи');
+  network='online';
+  if(old.revision!==x.room.revision||old.round!==x.room.round||old.rematch.available!==x.room.rematch.available){if(old.phase==='playing'&&x.room.phase==='done')buzz('finish');else if(old.words.length<x.room.words.length)buzz('ok');render();}
+  if(recovered&&x.pendingVote&&x.room.round===x.pendingVote.expectedRound&&x.room.rematch.self==='idle'){setTimeout(function(){if(marker===serial&&canPoll()&&x.pendingVote&&!sending)reply('');},450);}
   if(recovered&&x.pending&&x.room.turn===x.room.seat&&x.room.revision===x.pending.expectedRev){
    // Retry only the original idempotent request, never interpret a new word.
    setTimeout(function(){if(marker===serial&&canPoll()&&x.pending&&!sending)send('');},450);
@@ -145,9 +185,19 @@ async function send(word){
   retryLater(120);
  }}
 }
+async function reply(decision){
+ if(sending||!mounted())return;
+ var marker=serial,was=x.room.round;stop();sending=true;
+ try{
+  var request=A.vote(x,decision);x=A.by(x.room.id)||x;render();
+  var v=await request;if(marker!==serial)return;x=v;network='online';
+  setStatus(was!==v.room.round?'Реванш начался':'Ответ принят');if(was!==v.room.round)buzz('ok');
+ }catch(e){if(marker!==serial)return;x=A.by(x.room.id)||x;setStatus(message(e));network=e.code==='network'?'retry':network;}
+ finally{if(marker===serial){sending=false;render();retryLater(130);}}
+}
 function onVis(){
  if(!visible()){stop();return;}
- if(canPoll())poll(true);
+ if(canPoll(true))poll(true);
 }
 var seen='';
 function intake(p){if(!p)return false;var key=p.id+'_'+p.code;if(seen===key)return false;seen=key;if(A.available)preview(p);else home();return true;}

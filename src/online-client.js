@@ -3,7 +3,7 @@
 (function(w){
 'use strict';
 var ID=/^[a-f0-9]{24}$/, INV=/^[A-Za-z0-9_-]{32}$/, TOKEN=INV, CODE=/^[a-z0-9_]{1,48}$/;
-var endpoint=(w.SlovaOnlineConfig||{}).endpoint, host='';
+var endpoint=(w.SlovaOnlineConfig||{}).endpoint, host='',V='/v2/rooms';
 try{
  var u=new URL(endpoint); if((u.protocol==='https:'||(u.protocol==='http:'&&['127.0.0.1','localhost'].includes(u.hostname)))&&!u.username&&!u.password&&!u.search&&!u.hash)host=u.href.replace(/\/$/,'');
 }catch(e){}
@@ -23,15 +23,29 @@ function launch(){
  return enter(read(w.location.hash))||enter(read(w.location.search))||enter(a);
 }
 function link(id,code){if(!ID.test(id)||!INV.test(code||''))fail('bad_invite');return 'https://t.me/SlovaTebeNaA_bot?startapp=r1_'+id+'_'+code;}
+function chain(a){return Array.isArray(a)&&a.length<=10&&a.every(onlineWord);}
+function score(a){return Array.isArray(a)&&a.length===2&&a.every(function(n){return Number.isSafeInteger(n)&&n>=0;});}
+function tour(v){return v&&Number.isInteger(v.round)&&v.round>=1&&v.round<=5&&['A','B'].includes(v.starter)&&chain(v.words)&&score(v.scores)?{round:v.round,starter:v.starter,words:v.words.slice(),scores:v.scores.slice()}:null;}
 function room(x){if(!x||!ID.test(x.id)||!['A','B'].includes(x.seat)||!['waiting','playing','done'].includes(x.phase)||![null,'A','B'].includes(x.turn)||
-  !Number.isSafeInteger(x.revision)||x.revision<0||!Array.isArray(x.words)||x.words.length>10||!x.words.every(onlineWord)||
-  !Array.isArray(x.scores)||x.scores.length!==2||!x.scores.every(function(n){return Number.isSafeInteger(n)&&n>=0;})||!Number.isSafeInteger(x.expiresAt))fail('invalid_response');
- return {id:x.id,seat:x.seat,phase:x.phase,turn:x.turn,revision:x.revision,words:x.words.slice(),scores:x.scores.slice(),expiresAt:x.expiresAt};
+  !Number.isSafeInteger(x.revision)||x.revision<0||!chain(x.words)||!score(x.scores)||!Number.isSafeInteger(x.expiresAt))fail('invalid_response');
+ // Legacy v38 local entries have no round info; server v2 always supplies it.
+ var round=x.round==null?1:x.round,starter=x.starter||'A',prev=tour(x.previous),m=x.rematch||{},state=['idle','accepted','declined'];
+ if(!Number.isInteger(round)||round<1||round>5||!['A','B'].includes(starter))fail('invalid_response');
+ var h=Array.isArray(x.history)?x.history:[];if(prev)h=h.concat([prev]);var tours={};h.slice(0,6).forEach(function(y){var v=tour(y);if(v&&v.round<round)tours[v.round]=v;});
+ return {id:x.id,seat:x.seat,phase:x.phase,turn:x.turn,revision:x.revision,words:x.words.slice(),scores:x.scores.slice(),expiresAt:x.expiresAt,
+ round:round,starter:starter,history:Object.values(tours).sort(function(a,b){return a.round-b.round;}),rematch:{self:state.includes(m.self)?m.self:'idle',opponent:state.includes(m.opponent)?m.opponent:'idle',available:m.available===true}};
 }
+function proved(p,r){
+ if(!p)return false;var rr=p.round||1,idx=Number.isInteger(p.wordIndex)?p.wordIndex:p.expectedRev-1;
+ var t=r.round===rr?r:r.history.find(function(e){return e.round===rr;});
+ return !!(t&&t.words[idx]===p.word);
+}
+function voted(p,r){return !!(p&&(r.round>p.expectedRound||r.round===p.expectedRound&&r.rematch.self===(p.decision==='accept'?'accepted':'declined')));}
+
 function load(){
  try{var s=JSON.parse(w.localStorage.getItem(key())||'{}');
  if(!s||typeof s!=='object')s={};
- var rows=(Array.isArray(s.rows)?s.rows:[]).filter(function(x){try{return x&&TOKEN.test(x.sessionKey||'')&&room(x.room)&&Date.now()-x.room.expiresAt<90*86400000;}catch(e){return false;}});
+ var rows=(Array.isArray(s.rows)?s.rows:[]).filter(function(x){try{if(!x||!TOKEN.test(x.sessionKey||''))return false;x.room=room(x.room);return Date.now()-x.room.expiresAt<90*86400000;}catch(e){return false;}});
  return {rows:rows.slice(0,30),active:ID.test(s.active||'')?s.active:null,initial:s.initial&&s.initial.opId?s.initial:null};
  }catch(e){fail('storage');}
 }
@@ -44,10 +58,12 @@ function prepare(kind,id,code){
  s.initial=a;save(s);return a;
 }
 function clearInitial(opId){var s=load();if(s.initial&&s.initial.opId===opId){s.initial=null;save(s);}}
-function storeRoom(v,session,inv,pending,initialId){
+function storeRoom(v,session,inv,pending,initialId,currentVote){
  var s=load(),old=s.rows.find(function(x){return x.room.id===v.id;});
  if(old&&old.room.revision>v.revision)return old;
- var x={room:v,sessionKey:session,inviteCode:v.phase==='waiting'&&inv&&INV.test(inv)?inv:null,pending:pending||null};
+ var vote=currentVote===undefined?(old&&old.pendingVote||null):currentVote;
+ if(voted(vote,v))vote=null;
+ var x={room:v,sessionKey:session,inviteCode:v.phase==='waiting'&&inv&&INV.test(inv)?inv:null,pending:pending||null,pendingVote:vote};
  var keep=s.rows.filter(function(y){return y.room.id!==v.id;});
  // Keep active games first; allow long history to age out before live rooms.
  keep.sort(function(a,b){return Number(b.room.phase!=='done')-Number(a.room.phase!=='done');});
@@ -75,29 +91,29 @@ async function call(method,path,body,bearer,signal){
 async function initialize(kind,id,invite){
  var a=prepare(kind,id,invite);
  try{
-  var x=await call('POST',kind==='join'?'/v1/rooms/'+id+'/join':'/v1/rooms',kind==='join'?{opId:a.opId,inviteCode:invite}:{opId:a.opId});
+  var x=await call('POST',kind==='join'?V+'/'+id+'/join':V,kind==='join'?{opId:a.opId,inviteCode:invite}:{opId:a.opId});
   if(!x||!TOKEN.test(x.sessionKey||''))fail('invalid_response');var data=room(x.room);
   if(data.id!==id&&kind==='join'||kind==='create'&&data.seat!=='A'||kind==='join'&&data.seat!=='B')fail('invalid_response');
   return storeRoom(data,x.sessionKey,x.inviteCode,null,a.opId);
  }catch(e){if([400,401,404,410].includes(e.status)||e.code==='room_full')clearInitial(a.opId);throw e;}
 }
 async function refresh(x,signal){
- var a=await call('GET','/v1/rooms/'+x.room.id,null,x.sessionKey,signal),r=room(a.room);
+ var a=await call('GET',V+'/'+x.room.id,null,x.sessionKey,signal),r=room(a.room);
  if(r.id!==x.room.id||r.seat!==x.room.seat)fail('invalid_response');
  var latest=by(r.id)||x,p=latest.pending;
  // Server revisions are 1 at start and increment once per committed word.
  // Clear an uncertain write when a GET proves the same turn+word landed.
- if(p&&r.revision>p.expectedRev&&r.words[p.expectedRev-1]===p.word)p=null;
+ if(proved(p,r))p=null;
  return storeRoom(r,x.sessionKey,latest.inviteCode,p);
 }
 async function play(x,word){
  x=by(x.room.id)||x;var p=x.pending;
  if(!p){
   var value=input(word);if(!value)fail('bad_word');
-  p={word:value,expectedRev:x.room.revision,opId:randomId()};x=storeRoom(x.room,x.sessionKey,x.inviteCode,p);
+  p={word:value,expectedRev:x.room.revision,opId:randomId(),round:x.room.round,wordIndex:x.room.words.length};x=storeRoom(x.room,x.sessionKey,x.inviteCode,p);
  }
  try{
-  var a=await call('POST','/v1/rooms/'+x.room.id+'/moves',p,x.sessionKey),r=room(a.room);
+  var a=await call('POST',V+'/'+x.room.id+'/moves',{opId:p.opId,expectedRev:p.expectedRev,word:p.word},x.sessionKey),r=room(a.room);
   if(r.id!==x.room.id||r.seat!==x.room.seat)fail('invalid_response');
   return storeRoom(r,x.sessionKey,x.inviteCode,null);
  }catch(e){
@@ -107,6 +123,16 @@ async function play(x,word){
   throw e;
  }
 }
-w.SlovaOnline={available:!!host,launch:launch,link:link,enter:enter,load:load,by:by,setActive:setActive,initialize:initialize,refresh:refresh,play:play,
+async function vote(x,decision){
+ x=by(x.room.id)||x;var p=x.pendingVote;
+ if(!p){if(!['accept','decline'].includes(decision))fail('bad_request');
+   p={opId:randomId(),expectedRound:x.room.round,decision:decision};x=storeRoom(x.room,x.sessionKey,x.inviteCode,x.pending,null,p);}
+ try{
+   var v=await call('POST',V+'/'+x.room.id+'/rematch',p,x.sessionKey),r=room(v.room);
+   if(r.id!==x.room.id||r.seat!==x.room.seat)fail('invalid_response');
+   return storeRoom(r,x.sessionKey,x.inviteCode,x.pending,null,null);
+ }catch(e){if(e.status>=400&&e.status<500&&e.status!==429){var cur=by(x.room.id)||x;storeRoom(cur.room,cur.sessionKey,cur.inviteCode,cur.pending,null,null);}throw e;}
+}
+w.SlovaOnline={available:!!host,launch:launch,link:link,enter:enter,load:load,by:by,setActive:setActive,initialize:initialize,refresh:refresh,play:play,vote:vote,
  clearInitial:clearInitial,input:input,account:account,telegram:telegram};
 })(window);

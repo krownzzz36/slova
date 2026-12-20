@@ -2,7 +2,7 @@
  * Правила и морфология — в rules.js/morph.js (чистые). Здесь только DOM и состояние. */
 (function () {
   'use strict';
-  var V = '38';                         // версия для ?v= (обход кеша Телеграма)
+  var V = '39';                         // версия для ?v= (обход кеша Телеграма)
   var HINT_PENALTY_MS = 5000;          // штраф за подсказку (ТЗ 4.5)
   var SWAPS_PER_GAME = 3;              // «сменить букву» на игрока за партию
   var TASK_BONUS = 3;                  // (устар.) прежний фикс-бонус
@@ -35,7 +35,7 @@
   var ACH_DONE = new Set();            // разблокированные достижения (ключи)
   var GARDEN = new Set();              // гербарий: собранные редкие/длинные слова (ключи)
   var G = null;
-  var dataReady=false, dictDone=false;
+  var loadWords=null, dictIntent=0;
   var dictReady = false, dictDegraded = false;
   var timerId = null, turnStart = 0, warned = false, paused = false, lastTurn = -1;
   var REDUCE_MOTION = false;
@@ -186,21 +186,54 @@
   function clearResume(daily) { Storage.del(daily?'dailyResume':'resume');$(daily?'dailyResume':'resumeBanner').classList.remove('on'); }
 
   /* ============ СЛОВАРЬ (асинхронно) ============ */
-  function loadDict() {
-    status('словарь загружается…');
-    var s = document.createElement('script');
-    s.src = 'data/dict-data.js?v=' + V;
-    s.onload = function () {
-      try { Dict.build(window); dictReady = true; status('словарь <b>' + fmtNum(Dict.size) + '</b> слов'); }
-      catch (e) { degrade(); }
-      enableStart();
-    };
-    s.onerror = function () { degrade(); enableStart(); };
-    document.head.appendChild(s);
+  // Online rooms validate on the server. Defer the full offline asset set
+  // until a local mode, reference or an explicit offline download is requested.
+  var dictFiles=['dict-data','themes','attrs'],lexSave=null;
+  function persistWords(){
+    if(!('caches' in window))return Promise.resolve(false);
+    if(lexSave)return lexSave;
+    lexSave=(async function(){var c=await caches.open('slova-lex-d1'),urls=dictFiles.map(function(k){return './data/'+k+'.js?lex=d1';});
+      var seen=await Promise.all(urls.map(function(u){return c.match(u);}));
+      var missing=urls.filter(function(_,i){return !seen[i];});if(missing.length)await c.addAll(missing);
+      return true;
+    })().catch(function(){return false;}).then(function(ok){
+      if(dictReady){$('dictPrepare').hidden=ok;status('Словарь: <b>'+fmtNum(Dict.size)+'</b> слов · '+(ok?'доступен без сети':'готов для игры'));}
+      return ok;
+    }).finally(function(){lexSave=null;});
+    return lexSave;
   }
-  function degrade() { dictDegraded = true; dictReady = false; status('офлайн — мягкая проверка слов'); }
+  function loadDict() {
+    if(dictReady)return Promise.resolve(true);
+    if(loadWords)return loadWords;
+    status('Готовим словарь…');
+    var loaded=function(name){return new Promise(function(resolve,reject){
+      var script=document.createElement('script'),done=false;
+      function settle(ok){if(done)return;done=true;clearTimeout(wait);script.onload=script.onerror=null;
+        if(!ok){script.remove();reject(new Error('offline'));}else resolve();}
+      var wait=setTimeout(function(){settle(false);},12500);
+      script.src='data/'+name+'.js?lex=d1';script.onload=function(){settle(true);};script.onerror=function(){settle(false);};document.head.appendChild(script);
+    });};
+    loadWords=Promise.all(dictFiles.map(loaded)).then(function(){
+      if(typeof window.DFULL!=='string'||!window.DFULL)throw Error('offline');
+      Dict.build(window);dictReady=true;dictDegraded=false;status('Словарь: <b>'+fmtNum(Dict.size)+'</b> слов · готов для игры');
+      persistWords();return true;
+    }).catch(function(){dictDegraded=true;status('Словарь недоступен. Проверьте сеть и попробуйте снова.');$('dictPrepare').hidden=false;return false;}).finally(function(){loadWords=null;});
+    return loadWords;
+  }
+  window.SlovaDictionary={ensure:loadDict};
+  function withDict(action,soft,button){
+    if(dictReady){action();return;}
+    var selected=++dictIntent, screen=document.querySelector('.screen.on'),label=button&&(button.querySelector('b')||button),old=label&&label.textContent;
+    if(button){button.disabled=true;label.textContent='Готовим словарь…';}
+    loadDict().then(function(ok){
+      if(button){button.disabled=false;label.textContent=old;}
+      if(selected!==dictIntent||screen!==document.querySelector('.screen.on')||document.querySelector('dialog[open]'))return;
+      if(!ok&&!soft&&button){label.textContent='Не загрузилось · повторить';setTimeout(function(){if(label.textContent==='Не загрузилось · повторить')label.textContent=old;},2400);}
+      if(ok||soft){action();if(!ok)status('Без сети: играем с мягкой проверкой. Полный словарь можно скачать в меню.');}
+    });
+  }
   function status(html) { $('dictStatus').innerHTML = html; }
-  function enableStart() { dictDone=true; if(!dataReady)return; $('startBtn').disabled = false; $('kidsBtn').disabled = false; $('botBtn').disabled = false; $('dailyBtn').disabled = false; $('themeBtn').disabled = false; }
+  function enableStart() { ['startBtn','kidsBtn','botBtn','dailyBtn','themeBtn'].forEach(function(k){$(k).disabled=false;}); }
   function renderThemePick() {
     if (!dictReady) { $('themeList').innerHTML = '<div class="empty">Словарь ещё грузится…</div>'; return; }
     $('themeList').innerHTML = Dict.themeNames().map(function (n) {
@@ -1394,12 +1427,12 @@
       var left=Math.max(0,Math.ceil((r.dailyDeadline-Date.now())/1000));
       $('dailyResumeText').textContent=left?'Минутный раунд: осталось около '+left+' с.':'Минута истекла. Открыть итог раунда?';
       $('dailyResume').classList.add('on');
-      $('dailyResumeYes').onclick=function(){resumeGame(r);};$('dailyResumeNo').onclick=function(){if(confirm('Удалить этот минутный раунд?'))clearResume(true);};});
+      $('dailyResumeYes').onclick=function(){withDict(function(){resumeGame(r);},false,$('dailyResumeYes'));};$('dailyResumeNo').onclick=function(){if(confirm('Удалить этот минутный раунд?'))clearResume(true);};});
     Storage.get('resume', function (r) {
       if (!r || !Array.isArray(r.log) || !Array.isArray(r.players)||!r.players.length||!r.players[r.turn]) {$('resumeBanner').classList.remove('on');return;}
       $('resumeText').textContent = 'Продолжить прерванный раунд? ' + r.words + ' сл., ' + r.players.length + ' игр.';
       $('resumeBanner').classList.add('on');
-      $('resumeYes').onclick = function () { resumeGame(r); };
+      $('resumeYes').onclick = function () { withDict(function(){resumeGame(r);},!r.theme&&!r.players.some(function(p){return p.bot;}),$('resumeYes')); };
       $('resumeNo').onclick = function () { clearResume(); $('resumeBanner').classList.remove('on'); };
     });
   }
@@ -1490,7 +1523,7 @@
       if (botTimer) { clearTimeout(botTimer); botTimer = null; }
       renderSetup(); show('setup'); checkResume();
     });
-    $('refBtn').addEventListener('click', function () { renderRef(); show('ref'); });
+    $('refBtn').addEventListener('click', function () { withDict(function(){renderRef();show('ref');},false,$('refBtn')); });
     $('refBack').addEventListener('click', function () { renderSetup(); show('setup'); });
     $('refCats').addEventListener('click', function (e) { var c = e.target.getAttribute('data-cat'); if (c) { refCat = c; refCap = 300; refLetter = ''; renderRef(); } });
     $('refFilters').addEventListener('click', function (e) {
@@ -1517,15 +1550,16 @@
     $('obClose').addEventListener('click', closeOnboard);
     $('howToBtn').addEventListener('click', showOnboard);
     $('advToggle').addEventListener('click', function () { CFG.advOpen = !CFG.advOpen; renderSetup(); saveCfg(); });
-    $('startBtn').addEventListener('click', function () { newGame(); });
-    $('kidsBtn').addEventListener('click', function () { applyKids(true); renderSetup(); saveCfg(); newGame(); });
-    $('botBtn').addEventListener('click', function () { newGame(null, { vsBot: CFG.botLevel }); });
-    $('dailyBtn').addEventListener('click', function () { startDaily(); });
-    $('challengeYes').addEventListener('click', function () { if (pendingChallenge) { $('challengeBanner').classList.remove('on'); startDaily({ letter: pendingChallenge.letter, challenge: pendingChallenge }); } });
+    $('startBtn').addEventListener('click', function () { withDict(newGame,true,$('startBtn')); });
+    $('kidsBtn').addEventListener('click', function () { withDict(function(){applyKids(true);renderSetup();saveCfg();newGame();},true,$('kidsBtn')); });
+    $('botBtn').addEventListener('click', function () { withDict(function(){newGame(null,{vsBot:CFG.botLevel});},false,$('botBtn')); });
+    $('dailyBtn').addEventListener('click', function () { withDict(startDaily,false,$('dailyBtn')); });
+    $('challengeYes').addEventListener('click', function () { if(pendingChallenge)withDict(function(){ $('challengeBanner').classList.remove('on');startDaily({letter:pendingChallenge.letter,challenge:pendingChallenge});},false,$('challengeYes')); });
     $('challengeNo').addEventListener('click', function () { $('challengeBanner').classList.remove('on'); });
     $('challengeBtn').addEventListener('click', shareChallenge);
     $('botLevels').addEventListener('click', function (e) { var v = e.target.getAttribute('data-botlv'); if (v) { CFG.botLevel = v; renderSetup(); saveCfg(); } });
-    $('themeBtn').addEventListener('click', function () { renderThemePick(); show('themePick'); });
+    $('themeBtn').addEventListener('click', function () { withDict(function(){renderThemePick();show('themePick');},false,$('themeBtn')); });
+    $('dictPrepare').onclick=function(){withDict(persistWords,false,$('dictPrepare'));};
     $('themeBack').addEventListener('click', function () { renderSetup(); show('setup'); });
     $('themeList').addEventListener('click', function (e) {
       var b = e.target.closest ? e.target.closest('[data-theme]') : null;
@@ -1583,12 +1617,11 @@
     });} catch(e){}
     $('startBtn').disabled = true; $('kidsBtn').disabled = true; $('botBtn').disabled = true; $('dailyBtn').disabled = true; $('themeBtn').disabled = true;
     loadAll(function () {
-      dataReady=true; if(dictDone)enableStart(); renderSetup(); checkResume();
+      enableStart(); renderSetup(); checkResume();
       var ch = readChallengeParam();          // вызов по ссылке (Задача 7)
       if (ch) showChallengeBanner(ch);
       Storage.get('onboarded', function (v) { if ($('setup').classList.contains('on') && !v && !ch && !(window.SlovaOnlineView&&SlovaOnlineView.shouldResume()) && !(window.FriendDuel && FriendDuel.codeFrom(window)) && !(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.start_param)) showOnboard(); });  // первый запуск (Задача 1)
     });
-    loadDict();
     // офлайн + мгновенное повторное открытие
     if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
       try { navigator.serviceWorker.register('sw.js?v=' + V).catch(function(){}); } catch (e) {}

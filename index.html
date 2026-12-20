@@ -6,10 +6,10 @@
 <title>Слова — тебе на А</title>
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#84291e">
-<link rel="icon" href="assets/slova-mark.svg?v=38" type="image/svg+xml">
-<link rel="apple-touch-icon" href="assets/slova-180.png?v=38">
-<link rel="manifest" href="app.webmanifest?v=38">
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="icon" href="assets/slova-mark.svg?v=39" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/slova-180.png?v=39">
+<link rel="manifest" href="app.webmanifest?v=39">
+<script src="https://telegram.org/js/telegram-web-app.js" defer></script>
 <style>
   :root{
     --bg:#f6f3ee; --card:#ffffff; --text:#1c1a17; --muted:#8a8378;
@@ -313,9 +313,9 @@
   .gitem .gb .pdot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:5px;vertical-align:middle}
   .gitem .gtag{display:inline-block; font-size:11px; color:var(--muted); border:1px solid var(--line); border-radius:8px; padding:1px 7px; margin:0 4px 4px 0}
 </style>
-<link rel="stylesheet" href="src/friend-duel.css?v=38">
-<link rel="stylesheet" href="assets/mobile.css?v=38">
-<link rel="stylesheet" href="assets/online.css?v=38">
+<link rel="stylesheet" href="src/friend-duel.css?v=39">
+<link rel="stylesheet" href="assets/mobile.css?v=39">
+<link rel="stylesheet" href="assets/online.css?v=39">
 <!-- ═══════════ СКИН «ЖИВАЯ ЛИТЕРА» v3 — редакторская сдержанность ═══════════ -->
 <style>
   /* самохостинг: Playfair Display (display) + PT Serif (текст), кириллица+латиница */
@@ -541,6 +541,7 @@
     #hist{min-height:44px}
   }
 </style>
+<style>#dictPrepare[hidden]{display:none}</style>
 </head>
 <body>
 
@@ -548,7 +549,7 @@
 <section id="setup" class="screen on">
   <div class="wrap">
     <div class="scroll">
-      <div class="logo"><img class="mark" width="52" height="52" src="assets/slova-mark.svg?v=38" alt="">
+      <div class="logo"><img class="mark" width="52" height="52" src="assets/slova-mark.svg?v=39" alt="">
         <h1>Слова <span>— тебе на А</span></h1>
         <p>Арбуз → Зима → Анчоус</p>
       </div>
@@ -579,11 +580,11 @@
       <button class="addp" id="addP">+ добавить игрока</button>
 
       <div class="sect">Другие режимы</div>
-      <button class="rowbtn" id="kidsBtn"><b>🧸 Для малыша</b><span class="arr">›</span></button>
-      <button class="rowbtn" id="botBtn" style="margin-top:8px"><b>🤖 Против робота</b><span class="arr">›</span></button>
+      <button class="rowbtn" id="kidsBtn" disabled><b>🧸 Для малыша</b><span class="arr">›</span></button>
+      <button class="rowbtn" id="botBtn" disabled style="margin-top:8px"><b>🤖 Против робота</b><span class="arr">›</span></button>
       <div class="chips" id="botLevels" style="margin-top:6px"></div>
-      <button class="rowbtn" id="themeBtn" style="margin-top:8px"><b>🎭 Тематический раунд</b><span class="arr">›</span></button>
-      <button class="rowbtn" id="dailyBtn" style="margin-top:8px"><b>🗓️ Дневной пазл — минута</b><span class="arr">›</span></button>
+      <button class="rowbtn" id="themeBtn" disabled style="margin-top:8px"><b>🎭 Тематический раунд</b><span class="arr">›</span></button>
+      <button class="rowbtn" id="dailyBtn" disabled style="margin-top:8px"><b>🗓️ Дневной пазл — минута</b><span class="arr">›</span></button>
       <div class="daily" id="dailyPlate"></div>
       <button class="rowbtn" id="friendDuelBtn"><b>Заочная игра по ссылкам</b><span class="arr">›</span></button>
 
@@ -671,11 +672,12 @@
       </button>
 
       <button class="ob-link" id="howToBtn" style="margin-top:16px">Как играть?</button>
-      <div class="stash" id="saveStatus" aria-live="polite"></div><div class="dictline" id="dictStatus">словарь загружается…</div>
+      <div class="stash" id="saveStatus" aria-live="polite"></div><div class="dictline" id="dictStatus" role="status">Для онлайн-игры словарь не нужно скачивать</div>
+      <button class="ob-link" id="dictPrepare" type="button">Скачать словарь для игры без сети</button>
       <div style="height:8px"></div>
     </div>
     <div style="padding:6px 0 14px">
-      <button class="btn" id="startBtn">Играть</button>
+      <button class="btn" id="startBtn" disabled>Играть</button>
     </div>
   </div>
 </section>
@@ -928,25 +930,23 @@
 
 <!-- data/dict-data.js грузится асинхронно из ui.js (после первого экрана).
      ?v= при обновлении поднимать вместе с V в ui.js и CACHE в sw.js (кеш Телеграма). -->
-<script src="src/wiki.js?v=38" defer></script>
-<script src="src/rules.js?v=38" defer></script>
-<script src="src/morph.js?v=38" defer></script>
-<script src="src/dict.js?v=38" defer></script>
-<script src="src/stats.js?v=38" defer></script>
-<script src="src/storage.js?v=38" defer></script>
-<script src="src/sharecard.js?v=38" defer></script>
-<script src="src/score.js?v=38" defer></script>
-<script src="src/bot.js?v=38" defer></script>
-<script src="data/themes.js?v=38" defer></script>
-<script src="data/attrs.js?v=38" defer></script>
-<script src="src/mobile.js?v=38" defer></script>
-<script src="src/sound.js?v=38" defer></script>
-<script src="src/ui.js?v=38" defer></script>
-<script src="src/friend-duel.js?v=38" defer></script>
-<script src="src/friend-view.js?v=38" defer></script>
-<script src="src/online-config.js?v=38" defer></script>
-<script src="src/online-client.js?v=38" defer></script>
-<script src="src/online-view.js?v=38" defer></script>
+<script src="src/wiki.js?v=39" defer></script>
+<script src="src/rules.js?v=39" defer></script>
+<script src="src/morph.js?v=39" defer></script>
+<script src="src/dict.js?v=39" defer></script>
+<script src="src/stats.js?v=39" defer></script>
+<script src="src/storage.js?v=39" defer></script>
+<script src="src/sharecard.js?v=39" defer></script>
+<script src="src/score.js?v=39" defer></script>
+<script src="src/bot.js?v=39" defer></script>
+<script src="src/mobile.js?v=39" defer></script>
+<script src="src/sound.js?v=39" defer></script>
+<script src="src/ui.js?v=39" defer></script>
+<script src="src/friend-duel.js?v=39" defer></script>
+<script src="src/friend-view.js?v=39" defer></script>
+<script src="src/online-config.js?v=39" defer></script>
+<script src="src/online-client.js?v=39" defer></script>
+<script src="src/online-view.js?v=39" defer></script>
 
 <!-- «Живая литера»: split-flap флип буквы + haptic. Визуальный слой, логику не трогает. -->
 <script>

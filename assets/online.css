@@ -25,3 +25,21 @@
 .ol-body .ol-form{grid-template-columns:minmax(0,1fr) auto}
 .ol-body .ol-form .btn:not(.soft){font:700 14px system-ui,sans-serif;min-height:44px;padding:8px 12px}
 .shortplay .ol-inner{padding:9px 10px;gap:5px}.shortplay .ol-body{gap:5px}.shortplay .ol-head h2{font-size:20px}.shortplay .ol-board{padding:5px}.shortplay .ol-board strong{font-size:28px}.shortplay .ol-turn{padding:6px 8px}.shortplay .ol-kicker{display:none}.shortplay .ol-body>.btn{min-height:44px;padding:6px}
+/* Press feedback is immediate; state and focus stay on the same screen. */
+#onlineRoomSheet :is(button,summary){touch-action:manipulation}
+#onlineRoomSheet :is(button,summary):active{filter:brightness(.91)}
+.ol-turn[data-phase=turn]{border-color:var(--accent);box-shadow:inset 4px 0 var(--accent)}
+.ol-turn[data-phase=turn] h3{color:var(--accent)}
+.ol-turn[data-phase=other]{border-style:dashed}
+.ol-roundbar{display:flex;justify-content:space-between;align-items:center;color:var(--muted);gap:8px;font:650 11px/1.3 system-ui,sans-serif}
+.ol-roundbar strong{color:var(--text);letter-spacing:.03em}
+.ol-guide{border:1px solid var(--line);border-radius:11px;color:var(--text);background:var(--card)}
+.ol-guide summary{min-height:44px;padding:12px;font:650 13px/1.35 system-ui,sans-serif;cursor:pointer}
+.ol-guide>p{padding:0 12px 12px}
+.ol-previous{padding:8px 12px;border-top:1px solid var(--line)}
+.ol-previous strong{font:700 13px system-ui,sans-serif}
+.ol-empty,.ol-wait-note{padding:10px 12px;color:var(--muted);border:1px dashed var(--line);border-radius:9px;font:520 13px/1.4 system-ui,sans-serif}
+.ol-history:empty{display:none}
+.shortplay .ol-roundbar{padding:0 2px}
+.ol-history{display:grid;gap:6px}
+.ol-series-score{font:650 12px/1.35 system-ui,sans-serif;color:var(--text);padding:4px 2px}
