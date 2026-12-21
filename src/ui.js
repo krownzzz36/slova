@@ -2,7 +2,7 @@
  * Правила и морфология — в rules.js/morph.js (чистые). Здесь только DOM и состояние. */
 (function () {
   'use strict';
-  var V = '39';                         // версия для ?v= (обход кеша Телеграма)
+  var V = '40';                         // версия для ?v= (обход кеша Телеграма)
   var HINT_PENALTY_MS = 5000;          // штраф за подсказку (ТЗ 4.5)
   var SWAPS_PER_GAME = 3;              // «сменить букву» на игрока за партию
   var TASK_BONUS = 3;                  // (устар.) прежний фикс-бонус
@@ -248,8 +248,8 @@
     var h = '';
     CFG.names.forEach(function (n, i) {
       h += '<div class="prow"><span class="dot" style="background:' + COLORS[i % 6] + '"></span>' +
-        '<input data-i="' + i + '" value="' + esc(n) + '" maxlength="14" autocomplete="off" placeholder="Имя">' +
-        (CFG.names.length > 1 ? '<button class="del" data-del="' + i + '">✕</button>' : '') + '</div>';
+        '<input aria-label="Имя игрока ' + (i+1) + '" data-i="' + i + '" value="' + esc(n) + '" maxlength="14" autocomplete="off" placeholder="Имя">' +
+        (CFG.names.length > 1 ? '<button class="del" aria-label="Убрать игрока ' + (i+1) + '" data-del="' + i + '">✕</button>' : '') + '</div>';
     });
     $('plist').innerHTML = h;
     $('addP').style.display = CFG.names.length >= 6 ? 'none' : '';
@@ -277,6 +277,8 @@
     $('memSw').classList.toggle('on', CFG.memory);
     $('advBody').classList.toggle('on', CFG.advOpen);
     $('advToggle').classList.toggle('open', CFG.advOpen);
+    $('advToggle').setAttribute('aria-expanded',String(!!CFG.advOpen));
+    document.querySelectorAll('button.sw').forEach(function(b){b.setAttribute('aria-checked',String(b.classList.contains('on')));});
     memInfo();
     $('customCount').textContent = CUSTOM.size ? ('  ' + CUSTOM.size) : '';
     $('historyCount').textContent = HISTORY.length ? ('  ' + HISTORY.length) : '';
@@ -311,8 +313,9 @@
     } catch (e) {}
   }
   /* ---------- онбординг (первый запуск) ---------- */
-  function showOnboard() { $('onboard').classList.add('on'); try { $('obClose').focus(); } catch (e) {} }
-  function closeOnboard() { $('onboard').classList.remove('on'); Storage.set('onboarded', 1); }
+  var lessonOpener=null;
+  function showOnboard() { lessonOpener=document.activeElement; $('setup').inert=true; $('onboard').classList.add('on'); try { $('obClose').focus({preventScroll:true}); } catch (e) {} }
+  function closeOnboard() { $('onboard').classList.remove('on'); $('setup').inert=false; Storage.set('onboarded', 1); if(lessonOpener&&lessonOpener!==document.body)try{lessonOpener.focus({preventScroll:true});}catch(e){} }
 
   function memInfo() {
     $('memInfo').textContent = MEM.size
@@ -554,7 +557,9 @@
     paused = true; pauseStart = Date.now(); stopClock(); stopMic();
     if (botTimer) { clearTimeout(botTimer); botTimer = null; }
     $('pauseSub').textContent = G.daily?'У минутного вызова время продолжает идти.':'Ходит ' + G.players[G.turn].name + ' · время остановлено';
-    $('pauseOv').classList.add('on');
+    $('pauseTitle').textContent='Пауза';$('pauseMenu').hidden=false;
+    $('pauseOv').removeAttribute('data-confirm-finish');$('pauseOv').classList.add('on');
+    if(!document.hidden){try{$('resumeBtn').focus({preventScroll:true});}catch(e){}}
   }
   function unpause() {
     if (!paused) return;
@@ -1582,7 +1587,12 @@
       render(); saveResume(); focusInput();
     });
     $('undoBtn').addEventListener('click', undo);
-    $('finishBtn').addEventListener('click', finish);
+    $('finishBtn').addEventListener('click', function(){
+      if(!G || G.over)return;
+      pauseGame();$('pauseOv').setAttribute('data-confirm-finish','');$('pauseTitle').textContent='Закончить партию?';
+      $('pauseSub').textContent=G.players.some(function(p){return p.words>0;})?'Счёт и слова останутся в истории.':'Пока не было слов. В истории записи не будет.';
+      $('pauseMenu').hidden=true;
+    });
     $('pauseBtn').addEventListener('click', pauseGame);
     $('resumeBtn').addEventListener('click', unpause);
     $('pauseFinish').addEventListener('click', finish);
@@ -1612,7 +1622,7 @@
       if(window.FriendDuelUI&&FriendDuelUI.close())return;
       if($('wordCard').classList.contains('on'))return closeWordCard();
       if($('onboard').classList.contains('on'))return closeOnboard();
-      if($('game').classList.contains('on')){if(paused)$('pauseMenu').click();else pauseGame();return;}
+      if($('game').classList.contains('on')){if(paused){if($('pauseOv').hasAttribute('data-confirm-finish'))unpause();else $('pauseMenu').click();}else pauseGame();return;}
       renderSetup();show('setup');checkResume();
     });} catch(e){}
     $('startBtn').disabled = true; $('kidsBtn').disabled = true; $('botBtn').disabled = true; $('dailyBtn').disabled = true; $('themeBtn').disabled = true;

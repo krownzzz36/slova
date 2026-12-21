@@ -5,10 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Слова — тебе на А</title>
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#84291e">
-<link rel="icon" href="assets/slova-mark.svg?v=39" type="image/svg+xml">
-<link rel="apple-touch-icon" href="assets/slova-180.png?v=39">
-<link rel="manifest" href="app.webmanifest?v=39">
+<meta name="theme-color" content="#f5ebdd" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#201c1a" media="(prefers-color-scheme:dark)">
+<link rel="icon" href="assets/slova-mark.svg?v=40" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/slova-180.png?v=40">
+<link rel="manifest" href="app.webmanifest?v=40">
 <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
 <style>
   :root{
@@ -313,9 +314,9 @@
   .gitem .gb .pdot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:5px;vertical-align:middle}
   .gitem .gtag{display:inline-block; font-size:11px; color:var(--muted); border:1px solid var(--line); border-radius:8px; padding:1px 7px; margin:0 4px 4px 0}
 </style>
-<link rel="stylesheet" href="src/friend-duel.css?v=39">
-<link rel="stylesheet" href="assets/mobile.css?v=39">
-<link rel="stylesheet" href="assets/online.css?v=39">
+<link rel="stylesheet" href="src/friend-duel.css?v=40">
+<link rel="stylesheet" href="assets/mobile.css?v=40">
+<link rel="stylesheet" href="assets/online.css?v=40">
 <!-- ═══════════ СКИН «ЖИВАЯ ЛИТЕРА» v3 — редакторская сдержанность ═══════════ -->
 <style>
   /* самохостинг: Playfair Display (display) + PT Serif (текст), кириллица+латиница */
@@ -542,6 +543,7 @@
   }
 </style>
 <style>#dictPrepare[hidden]{display:none}</style>
+<link rel="stylesheet" href="assets/letterpress.css?v=40">
 </head>
 <body>
 
@@ -549,10 +551,12 @@
 <section id="setup" class="screen on">
   <div class="wrap">
     <div class="scroll">
-      <div class="logo"><img class="mark" width="52" height="52" src="assets/slova-mark.svg?v=39" alt="">
-        <h1>Слова <span>— тебе на А</span></h1>
-        <p>Арбуз → Зима → Анчоус</p>
-      </div>
+      <header class="logo imprint">
+        <p class="press-label"><i></i> СЛОВЕСНЫЙ КЛУБ <span> / </span> ИГРОТЕКА</p>
+        <h1>Слова<span>, тебе на <em>А</em></span></h1>
+        <div class="press-demo" aria-label="Пример: арбуз, зима, анчоус">арбу<b>з</b><i>→</i><b>з</b>им<b>а</b><i>→</i><b>а</b>нчоус</div>
+        <div class="press-tile" aria-hidden="true"><i></i><b>А</b><small>01 / 33</small></div>
+      </header>
 
       <div class="resume" id="resumeBanner">
         <p id="resumeText">Продолжить прерванный раунд?</p>
@@ -574,30 +578,31 @@
         </div>
       </div>
 
-      <button class="rowbtn duel-entry" id="onlineRoomBtn"><span class="duo-em" aria-hidden="true">А↗</span><span class="duo-copy"><small>На двух телефонах</small><b>Онлайн вдвоём</b><span>Одно приглашение, ходы обновляются сами.</span></span><span class="arr">›</span></button>
-      <div class="sect">Кто играет <span style="text-transform:none;letter-spacing:0;font-weight:600">· на одном устройстве</span></div>
+      <button class="rowbtn duel-entry" id="onlineRoomBtn"><span class="duo-em"><svg class="press-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13V6h8v9H8l-3 3v-5Zm10-4h6v9h-3l-3 3v-5"/></svg></span><span class="duo-copy"><small>На двух телефонах</small><b>Онлайн вдвоём</b><span>Отправь другу одну ссылку и играй по очереди.</span></span><span class="arr">›</span></button>
+      <button class="rowbtn press-mode" id="botBtn" disabled style="margin-top:8px"><span class="mode-symbol"><svg class="press-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="16" height="13" rx="4"/><path d="M12 7V4m-3 9h.01m6 0h.01m-6 4h6"/></svg></span><span class="mode-text"><b>Против робота</b><small>Соперник под рукой</small></span><span class="arr" aria-hidden="true">›</span></button>
+      <div class="chips" id="botLevels" style="margin-top:6px"></div>
+      <div class="press-section"><span>01</span><h2>За одним столом</h2><i></i></div><p class="press-note">Передавайте телефон после хода.</p>
       <div id="plist"></div>
       <button class="addp" id="addP">+ добавить игрока</button>
 
-      <div class="sect">Другие режимы</div>
-      <button class="rowbtn" id="kidsBtn" disabled><b>🧸 Для малыша</b><span class="arr">›</span></button>
-      <button class="rowbtn" id="botBtn" disabled style="margin-top:8px"><b>🤖 Против робота</b><span class="arr">›</span></button>
-      <div class="chips" id="botLevels" style="margin-top:6px"></div>
-      <button class="rowbtn" id="themeBtn" disabled style="margin-top:8px"><b>🎭 Тематический раунд</b><span class="arr">›</span></button>
-      <button class="rowbtn" id="dailyBtn" disabled style="margin-top:8px"><b>🗓️ Дневной пазл — минута</b><span class="arr">›</span></button>
+      <div class="press-section"><span>02</span><h2>Варианты игры</h2><i></i></div>
+      <button class="rowbtn press-mode" id="kidsBtn" disabled><span class="mode-symbol"><svg class="press-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 8 8-4 8 4-8 4zM4 8v9l8 4 8-4V8m-8 4v9"/></svg></span><span class="mode-text"><b>Для малыша</b><small>Без таймера, с подсказками</small></span><span class="arr" aria-hidden="true">›</span></button>
+      <button class="rowbtn press-mode" id="themeBtn" disabled style="margin-top:8px"><span class="mode-symbol"><svg class="press-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="12" height="14" rx="2"/><path d="m9 4 9-1 3 14-4 1M7 11h4m-4 4h3"/></svg></span><span class="mode-text"><b>Тематический раунд</b><small>Слова из одной темы</small></span><span class="arr" aria-hidden="true">›</span></button>
+      <button class="rowbtn press-mode" id="dailyBtn" disabled style="margin-top:8px"><span class="mode-symbol"><svg class="press-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="14" r="7"/><path d="M9 3h6m-3 0v4m0 7 3-3m3-5 2 2"/></svg></span><span class="mode-text"><b>Дневной пазл</b><small>60 секунд на цепочку</small></span><span class="arr" aria-hidden="true">›</span></button>
       <div class="daily" id="dailyPlate"></div>
-      <button class="rowbtn" id="friendDuelBtn"><b>Заочная игра по ссылкам</b><span class="arr">›</span></button>
+      <button class="rowbtn press-mode" id="friendDuelBtn"><span class="mode-symbol"><svg class="press-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg></span><span class="mode-text"><b>Заочная игра</b><small>Обменивайтесь ходами по ссылкам</small></span><span class="arr" aria-hidden="true">›</span></button>
 
 
-      <div class="sect">Звук игры</div>
+      <details class="press-drawer" id="clubTools"><summary><span>Справочник и настройки</span><i aria-hidden="true">+</i></summary><div class="press-drawer-inner">
+      <div class="press-section"><span>03</span><h2>Звук</h2><i></i></div>
       <div class="sonic"><button id="sonic-effects" aria-pressed="true"><strong>Эффекты</strong><small>Включены</small></button><button id="sonic-music" aria-pressed="false"><strong>Музыка</strong><small>Выключена</small></button></div>
       <p class="audio-help">Музыка играет только во время партии. Озвучивание слов включается отдельно.</p>
-      <div class="sect">Настройки и словарь</div>
-      <button class="adv-h" id="advToggle"><span>⚙ Настройки игры</span><span class="arr">›</span></button>
+      <div class="press-section"><span>04</span><h2>Настройки и словарь</h2><i></i></div>
+      <button class="adv-h" id="advToggle" aria-controls="advBody" aria-expanded="false"><span>⚙ Настройки игры</span><span class="arr">›</span></button>
       <div class="adv" id="advBody">
       <div class="toggle" style="border-color:var(--accent); margin-top:4px">
-        <div class="tt"><b>🧸 Детский режим</b><span>крупно, без таймера, всё прощает, подсказки без лимита</span></div>
-        <div class="sw" id="kidsSw"><i></i></div>
+        <div class="tt"><b id="label-kidsSw">🧸 Детский режим</b><span>крупно, без таймера, всё прощает, подсказки без лимита</span></div>
+        <button type="button" class="sw" role="switch" aria-checked="false" aria-labelledby="label-kidsSw" id="kidsSw"><i></i></button>
       </div>
 
       <div class="sect">Сколько думать на ход</div>
@@ -614,24 +619,24 @@
 
       <div class="sect">Что засчитывать</div>
       <div class="toggle">
-        <div class="tt"><b>Имена, города, страны</b><span>Иван, Москва, Франция — собственные имена</span></div>
-        <div class="sw" id="properSw"><i></i></div>
+        <div class="tt"><b id="label-properSw">Имена, города, страны</b><span>Иван, Москва, Франция — собственные имена</span></div>
+        <button type="button" class="sw" role="switch" aria-checked="false" aria-labelledby="label-properSw" id="properSw"><i></i></button>
       </div>
       <div class="toggle">
-        <div class="tt"><b>Любые части речи</b><span>иначе только существительные и прилагательные</span></div>
-        <div class="sw" id="posSw"><i></i></div>
+        <div class="tt"><b id="label-posSw">Любые части речи</b><span>иначе только существительные и прилагательные</span></div>
+        <button type="button" class="sw" role="switch" aria-checked="false" aria-labelledby="label-posSw" id="posSw"><i></i></button>
       </div>
       <div class="toggle">
-        <div class="tt"><b>Не пускать однокоренные</b><span>трава / травка — одно слово</span></div>
-        <div class="sw" id="rootSw"><i></i></div>
+        <div class="tt"><b id="label-rootSw">Не пускать однокоренные</b><span>трава / травка — одно слово</span></div>
+        <button type="button" class="sw" role="switch" aria-checked="false" aria-labelledby="label-rootSw" id="rootSw"><i></i></button>
       </div>
       <div class="toggle">
-        <div class="tt"><b>Пропускать «й»</b><span>после «трамвай» — сразу на «а»</span></div>
-        <div class="sw" id="jSw"><i></i></div>
+        <div class="tt"><b id="label-jSw">Пропускать «й»</b><span>после «трамвай» — сразу на «а»</span></div>
+        <button type="button" class="sw" role="switch" aria-checked="false" aria-labelledby="label-jSw" id="jSw"><i></i></button>
       </div>
       <div class="toggle">
-        <div class="tt"><b>🔊 Озвучивать слова</b><span>читать принятое слово вслух — для тех, кто ещё не читает</span></div>
-        <div class="sw" id="speakSw"><i></i></div>
+        <div class="tt"><b id="label-speakSw">🔊 Озвучивать слова</b><span>читать принятое слово вслух — для тех, кто ещё не читает</span></div>
+        <button type="button" class="sw" role="switch" aria-checked="false" aria-labelledby="label-speakSw" id="speakSw"><i></i></button>
       </div>
 
       <div class="sect">Подсказки и поблажки</div>
@@ -640,14 +645,14 @@
 
       <div class="sect">Задания</div>
       <div class="toggle">
-        <div class="tt"><b>🎁 Режим заданий</b><span>Разные бонусы: категория, длинное/редкое слово, буква. Сложнее — больше очков</span></div>
-        <div class="sw" id="tasksSw"><i></i></div>
+        <div class="tt"><b id="label-tasksSw">🎁 Режим заданий</b><span>Разные бонусы: категория, длинное/редкое слово, буква. Сложнее — больше очков</span></div>
+        <button type="button" class="sw" role="switch" aria-checked="false" aria-labelledby="label-tasksSw" id="tasksSw"><i></i></button>
       </div>
 
       <div class="sect">Копилка слов</div>
       <div class="toggle">
-        <div class="tt"><b>Помнить прошлые игры</b><span id="memInfo"></span></div>
-        <div class="sw" id="memSw"><i></i></div>
+        <div class="tt"><b id="label-memSw">Помнить прошлые игры</b><span id="memInfo"></span></div>
+        <button type="button" class="sw" role="switch" aria-checked="false" aria-labelledby="label-memSw" id="memSw"><i></i></button>
       </div>
       <button class="btn ghost" id="clearMem" style="margin-top:2px">Очистить копилку</button>
       </div><!-- /advBody -->
@@ -671,12 +676,13 @@
         <b>📜 Правила и очки</b><span class="arr">›</span>
       </button>
 
+      </div></details>
       <button class="ob-link" id="howToBtn" style="margin-top:16px">Как играть?</button>
       <div class="stash" id="saveStatus" aria-live="polite"></div><div class="dictline" id="dictStatus" role="status">Для онлайн-игры словарь не нужно скачивать</div>
       <button class="ob-link" id="dictPrepare" type="button">Скачать словарь для игры без сети</button>
       <div style="height:8px"></div>
     </div>
-    <div style="padding:6px 0 14px">
+    <div class="press-dock">
       <button class="btn" id="startBtn" disabled>Играть</button>
     </div>
   </div>
@@ -717,7 +723,7 @@
     </div>
     <div class="msgwrap">
       <div class="task" id="task" style="text-align:center"></div>
-      <div class="msg" id="msg"></div>
+      <div class="msg" id="msg" role="status" aria-live="polite" aria-atomic="true"></div>
       <button type="button" class="fixbtn" id="fixBtn">✓ Исправить</button>
       <button type="button" class="override" id="overrideBtn">Всё равно засчитать</button>
     </div>
@@ -741,9 +747,9 @@
   </div>
 
   <!-- пауза -->
-  <div class="pause-ov" id="pauseOv">
+  <div class="pause-ov" id="pauseOv" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
     <div class="pause-card">
-      <div class="pause-title">⏸ Пауза</div>
+      <div class="pause-title" id="pauseTitle">Пауза</div>
       <div class="pause-sub" id="pauseSub">Время остановлено</div>
       <button class="btn" id="resumeBtn">Продолжить</button>
       <button class="btn soft" id="pauseMenu">🏠 В главное меню</button>
@@ -902,20 +908,17 @@
 </section>
 
 <!-- ================= ОНБОРДИНГ ================= -->
-<div class="ob-ov" id="onboard">
-  <div class="ob-card">
-    <div class="ob-title">Как играть</div>
-    <div class="ob-chain">
-      <div class="ob-t" style="animation-delay:0s">Арбу<b>з</b></div>
-      <div class="ob-arr" style="animation-delay:.1s">↓ на «з»</div>
-      <div class="ob-t" style="animation-delay:.2s"><b>з</b>им<b>а</b></div>
-      <div class="ob-arr" style="animation-delay:.3s">↓ на «а»</div>
-      <div class="ob-t" style="animation-delay:.4s"><b>а</b>втобу<b>с</b></div>
-      <div class="ob-arr" style="animation-delay:.5s">↓ на «с»</div>
-      <div class="ob-t ob-q" style="animation-delay:.6s">? <span class="cur">|</span></div>
+<div class="ob-ov" id="onboard" role="dialog" aria-modal="true" aria-labelledby="ob-title">
+  <div class="ob-card press-lesson">
+    <div class="lesson-rule"><span>СЛОВЕСНЫЙ КЛУБ</span><i></i><b>А / Я</b></div>
+    <div class="ob-title" id="ob-title">Последняя буква<br>ходит первой.</div>
+    <p class="ob-cap">Назови слово. Следующий игрок начинает с буквы, на которой ты закончил.</p>
+    <div class="lesson-chain" aria-label="Арбуз, затем зима, затем анчоус">
+      <div><small>01</small><span>Арбу<b>з</b></span></div>
+      <div><small>02</small><span><b>З</b>им<b>а</b></span></div>
+      <div><small>03</small><span><b>А</b>нчоус</span></div>
     </div>
-    <p class="ob-cap">Следующее слово — на последнюю букву. Телефон проверит и запомнит.</p>
-    <button class="btn" id="obClose">Играем</button>
+    <button class="btn" id="obClose">Играем <span aria-hidden="true">→</span></button>
   </div>
 </div>
 
@@ -930,23 +933,23 @@
 
 <!-- data/dict-data.js грузится асинхронно из ui.js (после первого экрана).
      ?v= при обновлении поднимать вместе с V в ui.js и CACHE в sw.js (кеш Телеграма). -->
-<script src="src/wiki.js?v=39" defer></script>
-<script src="src/rules.js?v=39" defer></script>
-<script src="src/morph.js?v=39" defer></script>
-<script src="src/dict.js?v=39" defer></script>
-<script src="src/stats.js?v=39" defer></script>
-<script src="src/storage.js?v=39" defer></script>
-<script src="src/sharecard.js?v=39" defer></script>
-<script src="src/score.js?v=39" defer></script>
-<script src="src/bot.js?v=39" defer></script>
-<script src="src/mobile.js?v=39" defer></script>
-<script src="src/sound.js?v=39" defer></script>
-<script src="src/ui.js?v=39" defer></script>
-<script src="src/friend-duel.js?v=39" defer></script>
-<script src="src/friend-view.js?v=39" defer></script>
-<script src="src/online-config.js?v=39" defer></script>
-<script src="src/online-client.js?v=39" defer></script>
-<script src="src/online-view.js?v=39" defer></script>
+<script src="src/wiki.js?v=40" defer></script>
+<script src="src/rules.js?v=40" defer></script>
+<script src="src/morph.js?v=40" defer></script>
+<script src="src/dict.js?v=40" defer></script>
+<script src="src/stats.js?v=40" defer></script>
+<script src="src/storage.js?v=40" defer></script>
+<script src="src/sharecard.js?v=40" defer></script>
+<script src="src/score.js?v=40" defer></script>
+<script src="src/bot.js?v=40" defer></script>
+<script src="src/mobile.js?v=40" defer></script>
+<script src="src/sound.js?v=40" defer></script>
+<script src="src/ui.js?v=40" defer></script>
+<script src="src/friend-duel.js?v=40" defer></script>
+<script src="src/friend-view.js?v=40" defer></script>
+<script src="src/online-config.js?v=40" defer></script>
+<script src="src/online-client.js?v=40" defer></script>
+<script src="src/online-view.js?v=40" defer></script>
 
 <!-- «Живая литера»: split-flap флип буквы + haptic. Визуальный слой, логику не трогает. -->
 <script>
@@ -964,58 +967,19 @@
     new MutationObserver(updStart).observe(plist, { childList: true, subtree: true });
   }
 
-  function haptic() {
-    try {
-      var h = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.HapticFeedback;
-      if (h) h.impactOccurred('light');
-    } catch (e) {}
-  }
-
   var el = document.getElementById('letter');
-  if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  var raf = window.requestAnimationFrame.bind(window);
-
-  function Spring(response, bounce) {
-    this.zeta = Math.max(0.05, 1 - bounce);
-    this.omega = (2 * Math.PI) / response;
-    this.x = 0; this.v = 0; this.target = 1;
-  }
-  Spring.prototype.step = function (dt) {
-    dt = Math.min(dt, 1 / 30);
-    var a = -this.omega * this.omega * (this.x - this.target) - 2 * this.zeta * this.omega * this.v;
-    this.v += a * dt; this.x += this.v * dt; return this.x;
-  };
-  Spring.prototype.settled = function () {
-    return Math.abs(this.x - this.target) < 0.001 && Math.abs(this.v) < 0.02;
-  };
-
-  var sp = null, last = 0, ticking = false;
-  function frame(t) {
-    var dt = last ? (t - last) / 1000 : 1 / 60; last = t;
-    var p = sp.step(dt);
-    var rot = (1 - p) * -78, ty = (1 - p) * 16, sc = 0.86 + p * 0.14;
-    el.style.transform = 'translateY(' + ty.toFixed(2) + 'px) scale(' + sc.toFixed(3) + ') rotateX(' + rot.toFixed(2) + 'deg)';
-    var g = Math.min(1, Math.abs(sp.v) * 0.10);
-    el.style.textShadow = '0 ' + (14 + g * 18).toFixed(0) + 'px ' + (44 + g * 34).toFixed(0) + 'px var(--glow)';
-    if (!sp.settled()) { raf(frame); }
-    else { el.style.transform = 'translateY(0) scale(1) rotateX(0)'; el.style.textShadow = '0 14px 44px var(--glow)'; ticking = false; last = 0; }
-  }
-  function flip() {
-    haptic();
-    var carry = sp ? sp.v : 0;
-    sp = new Spring(0.46, 0.24); sp.x = 0; sp.v = Math.min(carry, 6);
-    if (!ticking) { ticking = true; last = 0; raf(frame); }
-  }
-
-  var single = /^[А-ЯЁ]$/i;
-  var prev = (el.textContent || '').trim();
+  var mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+  if (!el) return;
+  var prev = el.textContent, motion;
+  var stop = function(){if(motion){motion.cancel();motion=null;}};
+  if(mq.addEventListener)mq.addEventListener('change',stop);
   new MutationObserver(function () {
-    if (document.hidden) return;
-    if (el.classList.contains('small')) { el.style.transform = 'none'; prev = ''; return; }
-    var now = (el.textContent || '').trim();
-    if (now && now !== prev && single.test(now)) flip();
-    prev = now;
-  }).observe(el, { childList: true, characterData: true, subtree: true });
+    var now = el.textContent;
+    if (now === prev) return; prev = now; stop();
+    if (document.hidden || mq.matches || !el.animate || !/^[А-ЯЁ]$/i.test(now)) return;
+    motion=el.animate([{opacity:0.6,transform:'translateY(7px) rotate(-3deg) scale(.91)'},{opacity:1,transform:'none'}],
+      {duration:230,easing:'cubic-bezier(.16,.88,.25,1)'});
+  }).observe(el, {childList:true, characterData:true, subtree:true});
 })();
 </script>
 </body>

@@ -80,8 +80,10 @@ function shell(){
  var previous=status.textContent;main('Онлайн вдвоём');setStatus(previous);var board=E('div','ol-board',null,body);E('span',null,'Вы',board);var score=E('strong',null,'0 : 0',board);E('span',null,'Друг',board);
  var banner=E('div','ol-turn',null,body),turn=E('h3',null,null,banner),subtitle=E('p','ol-muted',null,banner);
  var rounds=E('div','ol-roundbar',null,body),roundText=E('strong',null,null,rounds),roundProgress=E('span',null,null,rounds);
+ var steps=E('div','ol-steps',null,body);steps.setAttribute('aria-hidden','true');
+ for(var mark=0;mark<10;mark++)E('i',null,null,steps);
  var controls=E('div','ol-controls',null,body),chainHeader=E('h3','ol-chainhead','Цепочка',body),chain=E('ol','ol-chain',null,body);
- var past=E('div','ol-history',null,body);B('Мои партии',home,true);view={past:past,round:roundText,progress:roundProgress,banner:banner,board:board,score:score,turn:turn,subtitle:subtitle,controls:controls,chain:chain,chainHeader:chainHeader,key:'',n:-1};
+ var past=E('div','ol-history',null,body);B('Мои партии',home,true);view={steps:steps,past:past,round:roundText,progress:roundProgress,banner:banner,board:board,score:score,turn:turn,subtitle:subtitle,controls:controls,chain:chain,chainHeader:chainHeader,key:'',n:-1};
 }
 function mounted(){return dialog&&dialog.open&&mode==='room'&&x;}
 function visible(){return mounted()&&foreground&&!d.hidden;}
@@ -96,6 +98,11 @@ function render(){
  var changed=view.key!==k;view.key=k;
  view.score.textContent=r.scores[i]+' : '+r.scores[1-i];
  view.round.textContent='Раунд '+r.round+' из 5';view.progress.textContent=r.words.length+' / 10 слов';
+ var count=r.words.length;
+ if(view.steps.dataset.count!==String(count)){
+   view.steps.dataset.count=String(count);
+   Array.from(view.steps.children).forEach(function(item,index){item.classList.toggle('inked',index<count);});
+ }
  view.banner.dataset.phase=type;
  var series=r.history.map(function(t){return t.round;}).join(',')+':'+r.phase;if(view.series!==series){
   view.series=series;view.past.replaceChildren();

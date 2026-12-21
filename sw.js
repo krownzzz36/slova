@@ -1,15 +1,15 @@
 /* Service Worker — офлайн и мгновенное повторное открытие (ТЗ 4.1.3, §9).
  * При обновлении версии игры поднять CACHE — старый кеш удалится сам. */
-var CACHE = 'slova-v39';
+var CACHE = 'slova-v40';
 var LEX='slova-lex-d1',WORDS=['dict-data','themes','attrs'];
 function wordUrl(n){return './data/'+n+'.js?lex=d1';}
 var CORE = [
-  './', './index.html','./assets/online.css?v=39','./src/online-config.js?v=39','./src/online-client.js?v=39','./src/online-view.js?v=39','./assets/mobile.css?v=39','./src/mobile.js?v=39','./src/sound.js?v=39',
-  './src/friend-duel.css?v=39','./src/friend-duel.js?v=39','./src/friend-view.js?v=39',
-  './assets/slova-mark.svg?v=39','./assets/slova-180.png?v=39','./app.webmanifest?v=39',
-  './src/rules.js?v=39', './src/morph.js?v=39', './src/dict.js?v=39',
-  './src/stats.js?v=39', './src/storage.js?v=39', './src/sharecard.js?v=39',
-  './src/score.js?v=39', './src/bot.js?v=39', './src/wiki.js?v=39', './src/ui.js?v=39',
+  './', './index.html','./assets/letterpress.css?v=40','./assets/online.css?v=40','./src/online-config.js?v=40','./src/online-client.js?v=40','./src/online-view.js?v=40','./assets/mobile.css?v=40','./src/mobile.js?v=40','./src/sound.js?v=40',
+  './src/friend-duel.css?v=40','./src/friend-duel.js?v=40','./src/friend-view.js?v=40',
+  './assets/slova-mark.svg?v=40','./assets/slova-180.png?v=40','./app.webmanifest?v=40',
+  './src/rules.js?v=40', './src/morph.js?v=40', './src/dict.js?v=40',
+  './src/stats.js?v=40', './src/storage.js?v=40', './src/sharecard.js?v=40',
+  './src/score.js?v=40', './src/bot.js?v=40', './src/wiki.js?v=40', './src/ui.js?v=40',
 './fonts/ptserif-400-cyrillic.woff2', './fonts/playfairdisplay-800-latin.woff2', './fonts/playfairdisplay-700-cyrillic.woff2', './fonts/playfairdisplay-800-cyrillic.woff2', './fonts/playfairdisplay-700-latin.woff2', './fonts/ptserif-400-latin.woff2', './fonts/ptserif-700-cyrillic.woff2', './fonts/ptserif-700-latin.woff2'
 ];
 
